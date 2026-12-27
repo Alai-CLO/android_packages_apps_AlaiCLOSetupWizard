@@ -20,6 +20,7 @@ import static org.lineageos.setupwizard.SetupWizardApp.LOGV;
 import static org.lineageos.setupwizard.SetupWizardApp.NAVIGATION_OPTION_KEY;
 import static org.lineageos.setupwizard.SetupWizardApp.UPDATE_RECOVERY_PROP;
 
+import android.app.KeyguardManager;
 import android.app.StatusBarManager;
 import android.app.WallpaperManager;
 import android.content.ComponentName;
@@ -31,6 +32,8 @@ import android.content.om.IOverlayManager;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.hardware.biometrics.BiometricManager;
+import android.hardware.face.FaceManager;
+import android.hardware.fingerprint.FingerprintManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.os.Build;
@@ -244,6 +247,57 @@ public class SetupWizardUtils {
     public static boolean hasLeanback(Context context) {
         PackageManager packageManager = context.getPackageManager();
         return packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+    }
+
+    public static boolean isDeviceSecure(Context context) {
+        KeyguardManager km = context.getSystemService(KeyguardManager.class);
+        return km != null && km.isDeviceSecure();
+    }
+
+    public static boolean hasFingerprint(Context context) {
+        if (!context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)) {
+            return false;
+        }
+        try {
+            FingerprintManager fm = context.getSystemService(FingerprintManager.class);
+            return fm != null && fm.isHardwareDetected();
+        } catch (Throwable t) {
+            Log.w(TAG, "Fingerprint check failed", t);
+            return false;
+        }
+    }
+
+    public static boolean hasEnrolledFingerprints(Context context) {
+        try {
+            FingerprintManager fm = context.getSystemService(FingerprintManager.class);
+            return fm != null && fm.hasEnrolledFingerprints();
+        } catch (Throwable t) {
+            Log.w(TAG, "Fingerprint enrollment check failed", t);
+            return false;
+        }
+    }
+
+    public static boolean hasFace(Context context) {
+        if (!context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_FACE)) {
+            return false;
+        }
+        try {
+            FaceManager fm = context.getSystemService(FaceManager.class);
+            return fm != null && fm.isHardwareDetected();
+        } catch (Throwable t) {
+            Log.w(TAG, "Face unlock check failed", t);
+            return false;
+        }
+    }
+
+    public static boolean hasEnrolledFace(Context context) {
+        try {
+            FaceManager fm = context.getSystemService(FaceManager.class);
+            return fm != null && fm.hasEnrolledTemplates();
+        } catch (Throwable t) {
+            Log.w(TAG, "Face enrollment check failed", t);
+            return false;
+        }
     }
 
     public static boolean hasBiometric(Context context) {

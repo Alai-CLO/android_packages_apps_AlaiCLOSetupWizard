@@ -77,7 +77,35 @@
     <string name="services_os_nav_keys_label"><b>Use on screen navigation keys</b> instead of hardware keys.</string>
     <string name="services_full_description"><xliff:g id="pp_explanation">%1$s</xliff:g>\n<xliff:g id="pp_find">%2$s</xliff:g></string>
 
-    <!-- Navigation page -->
+    <!-- Screen lock & biometrics -->
+    <string name="setup_screen_lock_title">Set a screen lock</string>
+    <string name="setup_screen_lock_summary">Protect your device and personal data. Choose a lock type to continue.</string>
+    <string name="lock_option_pin">PIN</string>
+    <string name="lock_option_pin_summary">4 or more digits</string>
+    <string name="lock_option_pattern">Pattern</string>
+    <string name="lock_option_pattern_summary">Connect at least 4 dots</string>
+    <string name="lock_option_password">Password</string>
+    <string name="lock_option_password_summary">Letters, numbers, and symbols</string>
+    <string name="lock_option_more">More screen lock options</string>
+    <string name="lock_option_more_summary">View all system options in Settings</string>
+    <string name="screen_lock_set_status">Screen lock set</string>
+    <string name="screen_lock_warning_title">Important</string>
+    <string name="screen_lock_warning_body">If you forget your PIN, pattern, or password, you won\'t be able to unlock your device or recover your data without a factory reset.</string>
+
+    <string name="setup_fingerprint_title">Fingerprint unlock</string>
+    <string name="setup_fingerprint_summary">Use your fingerprint to unlock your phone quickly and securely.</string>
+    <string name="setup_fingerprint_button">Set up fingerprint</string>
+    <string name="setup_fingerprint_done">Fingerprint added</string>
+    <string name="setup_fingerprint_note">Your fingerprint is stored securely on your device and works alongside your screen lock.</string>
+
+    <string name="setup_face_title">Face unlock</string>
+    <string name="setup_face_summary">Look at your phone to unlock it effortlessly, even with your hands full.</string>
+    <string name="setup_face_button">Set up face unlock</string>
+    <string name="setup_face_done">Face unlock added</string>
+    <string name="setup_face_warning_title">Keep in mind</string>
+    <string name="setup_face_warning_body">Face unlock is less secure than a strong pattern, PIN, or password. Someone who looks like you or a photo could unlock your device.</string>
+
+    <!-- What's next: Navigation page -->
     <string name="setup_navigation">Navigation</string>
     <string name="navigation_summary">Choose how you prefer to move around your device</string>
     <string name="gesture_navigation">Gesture navigation</string>

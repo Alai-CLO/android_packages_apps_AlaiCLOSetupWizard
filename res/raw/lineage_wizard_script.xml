@@ -43,18 +43,26 @@
     <WizardAction
         wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.LINEAGE_LOCATION_SETTINGS;end"
         id="location_settings">
-        <result wizard:action="biometric_settings" />
-    </WizardAction>
-
-    <WizardAction
-        wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.LINEAGE_BIOMETRIC_SETTINGS;end"
-        id="biometric_settings">
         <result wizard:action="lockscreen_settings" />
     </WizardAction>
 
     <WizardAction
         wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.LINEAGE_LOCKSCREEN_SETTINGS;end"
         id="lockscreen_settings">
+        <result wizard:name="skip" wizard:resultCode="1" wizard:action="navigation_settings" />
+        <result wizard:action="fingerprint_settings" />
+    </WizardAction>
+
+    <WizardAction
+        wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.FINGERPRINT_SETTINGS;end"
+        id="fingerprint_settings">
+        <result wizard:name="skip" wizard:resultCode="1" wizard:action="face_unlock_settings" />
+        <result wizard:action="face_unlock_settings" />
+    </WizardAction>
+
+    <WizardAction
+        wizard:uri="intent:#Intent;action=org.lineageos.setupwizard.FACE_UNLOCK_SETTINGS;end"
+        id="face_unlock_settings">
         <result wizard:action="navigation_settings" />
     </WizardAction>
 

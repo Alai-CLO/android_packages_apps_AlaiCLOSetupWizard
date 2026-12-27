@@ -60,6 +60,7 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
     private static final List<String> STEP_ORDER = List.of(
             "WelcomeActivity", "LocaleActivity", "SimMissingActivity",
             "NetworkSetupActivity", "DateTimeActivity", "LocationSettingsActivity",
+            "ScreenLockActivity", "FingerprintActivity", "FaceUnlockActivity",
             "NavigationSettingsActivity", "ThemeSettingsActivity", "LiquidGlassActivity",
             "IconStyleActivity", "PanelStyleActivity");
 
