@@ -165,7 +165,7 @@
                             android:layout_height="20dp"
                             android:layout_marginEnd="12dp"
                             android:src="@drawable/ic_info_outline"
-                            android:tint="#B45309"
+                            android:tint="@color/sw_warning_icon"
                             android:contentDescription="@null" />
 
                         <TextView
@@ -175,7 +175,7 @@
                             android:fontFamily="google-sans-flex"
                             android:textSize="12.5sp"
                             android:lineSpacingExtra="2sp"
-                            android:textColor="#78350F"
+                            android:textColor="@color/sw_warning_text"
                             android:text="@string/screen_lock_warning_body" />
                     </LinearLayout>
 

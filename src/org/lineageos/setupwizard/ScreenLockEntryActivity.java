@@ -178,9 +178,11 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 "7", "8", "9",
                 "", "0", "del"
         };
-        final int keySize = dp(74);
-        final int marginH = dp(12);
-        final int marginV = dp(8);
+        final int screenH = getResources().getDisplayMetrics().heightPixels;
+        final float density = getResources().getDisplayMetrics().density;
+        final int keySize = screenH / density < 760 ? dp(58) : dp(64);
+        final int marginH = dp(10);
+        final int marginV = dp(5);
 
         for (int i = 0; i < labels.length; i++) {
             final String label = labels[i];
@@ -196,7 +198,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
             } else if ("del".equals(label)) {
                 final ImageButton del = new ImageButton(this);
                 del.setImageResource(R.drawable.ic_backspace);
-                del.setColorFilter(0xFF141824);
+                del.setColorFilter(getColor(R.color.sw_text_primary));
                 GlassCircleDrawable.attach(del, keySize / 2);
                 del.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
                 del.setContentDescription(getString(R.string.lock_entry_clear));
@@ -212,8 +214,8 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
             } else {
                 final Button key = new Button(this);
                 key.setText(label);
-                key.setTextColor(0xFF141824);
-                key.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+                key.setTextColor(getColor(R.color.sw_text_primary));
+                key.setTextSize(TypedValue.COMPLEX_UNIT_SP, 23);
                 key.setTypeface(android.graphics.Typeface.create("google-sans-flex",
                         android.graphics.Typeface.NORMAL));
                 GlassCircleDrawable.attach(key, keySize / 2);
@@ -253,7 +255,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 g.setColor(accent);
             } else {
                 g.setColor(Color.TRANSPARENT);
-                g.setStroke(dp(2), 0x44141824);
+                g.setStroke(dp(2), getColor(R.color.sw_text_secondary));
             }
             dot.setBackground(g);
             mPinDotsRow.addView(dot);
@@ -263,7 +265,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
     private void setupPatternUi() {
         mPatternView = findViewById(R.id.pattern_view);
         final int accent = getColor(R.color.lunaris_accent);
-        mPatternView.setColors(accent, 0xFF141824, 0xFFDC2626);
+        mPatternView.setColors(accent, getColor(R.color.sw_text_primary), 0xFFEF4444);
         mPatternView.setOnPatternListener(new LockPatternView.OnPatternListener() {
             @Override
             public void onPatternStart() {
@@ -466,6 +468,13 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 newCred = factory.create();
                 noneCred = LockscreenCredential.createNone();
                 final int userId = UserHandle.myUserId();
+                // Match Settings ChooseLockPassword: set auto-pin-confirm BEFORE setLockCredential
+                // so SyntheticPasswordManager stores pinLength and the lockscreen auto-enters.
+                if (MODE_PIN.equals(mMode)) {
+                    mLockPatternUtils.setAutoPinConfirm(newCred.size() >= MIN_LENGTH, userId);
+                } else {
+                    mLockPatternUtils.setAutoPinConfirm(false, userId);
+                }
                 saved = mLockPatternUtils.setLockCredential(newCred, noneCred, userId);
                 if (saved) {
                     try {
@@ -515,7 +524,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
     }
 
     private void updateHeaderAndButtons() {
-        mSubtitleView.setTextColor(0x66141824);
+        mSubtitleView.setTextColor(getColor(R.color.sw_text_secondary));
         if (MODE_PIN.equals(mMode)) {
             mTitleView.setText(mConfirming ? R.string.lock_entry_pin_confirm : R.string.lock_entry_pin_title);
             mSubtitleView.setText(R.string.lock_entry_pin_hint);

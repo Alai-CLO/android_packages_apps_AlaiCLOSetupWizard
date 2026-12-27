@@ -7,6 +7,7 @@ package org.lineageos.setupwizard.widget;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
@@ -18,27 +19,37 @@ import android.view.View;
 import android.view.animation.LinearInterpolator;
 
 /**
- * Lightweight, zero-allocation ambient aurora backdrop with slow, seamless
- * sinusoidal orb drift matching {@code res/drawable/bg_aurora.xml}.
+ * Ambient aurora backdrop with slow sinusoidal orb drift supporting both Light
+ * pastel aurora and refined Dark midnight obsidian-plum-sapphire aurora.
  */
 public class AuroraView extends View {
 
     private static final long CYCLE_MS = 24000L;
     private static final float TWO_PI = (float) (Math.PI * 2.0);
 
-    private static final int BASE_TOP = 0xFFECECFA;
-    private static final int BASE_MID = 0xFFF9E6F0;
-    private static final int BASE_BOTTOM = 0xFF9BD1FE;
+    // Light palette
+    private static final int L_BASE_TOP = 0xFFECECFA;
+    private static final int L_BASE_MID = 0xFFF9E6F0;
+    private static final int L_BASE_BOTTOM = 0xFF9BD1FE;
+    private static final int L_BLUSH_START = 0xA6FFD1DF;
+    private static final int L_BLUSH_MID = 0x48FAD7E8;
+    private static final int L_BLUSH_END = 0x00FAD7E8;
+    private static final int L_IRIS_START = 0x94D9DFFF;
+    private static final int L_IRIS_END = 0x00D9DFFF;
+    private static final int L_SKY_START = 0xB07BC4FF;
+    private static final int L_SKY_END = 0x007BC4FF;
 
-    private static final int BLUSH_START = 0xA6FFD1DF;
-    private static final int BLUSH_MID = 0x48FAD7E8;
-    private static final int BLUSH_END = 0x00FAD7E8;
-
-    private static final int IRIS_START = 0x94D9DFFF;
-    private static final int IRIS_END = 0x00D9DFFF;
-
-    private static final int SKY_START = 0xB07BC4FF;
-    private static final int SKY_END = 0x007BC4FF;
+    // Refined Dark palette (velvet obsidian -> orchid mist -> calm sapphire)
+    private static final int D_BASE_TOP = 0xFF090B14;
+    private static final int D_BASE_MID = 0xFF121022;
+    private static final int D_BASE_BOTTOM = 0xFF091A34;
+    private static final int D_BLUSH_START = 0x4DB86A9C;
+    private static final int D_BLUSH_MID = 0x227B4A8A;
+    private static final int D_BLUSH_END = 0x007B4A8A;
+    private static final int D_IRIS_START = 0x454C63E6;
+    private static final int D_IRIS_END = 0x004C63E6;
+    private static final int D_SKY_START = 0x583274E0;
+    private static final int D_SKY_END = 0x003274E0;
 
     private final Paint mBasePaint = new Paint(Paint.DITHER_FLAG);
     private final Paint mBlushPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
@@ -57,17 +68,38 @@ public class AuroraView extends View {
     private float mPhase;
     private int mWidth;
     private int mHeight;
+    private boolean mDark;
 
     public AuroraView(Context context) {
         super(context);
+        mDark = isNightMode(context);
     }
 
     public AuroraView(Context context, AttributeSet attrs) {
         super(context, attrs);
+        mDark = isNightMode(context);
     }
 
     public AuroraView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
+        mDark = isNightMode(context);
+    }
+
+    private static boolean isNightMode(Context context) {
+        return (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    @Override
+    protected void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        final boolean dark = (newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        if (dark != mDark) {
+            mDark = dark;
+            rebuildShaders();
+            invalidate();
+        }
     }
 
     @Override
@@ -75,33 +107,45 @@ public class AuroraView extends View {
         super.onSizeChanged(w, h, oldw, oldh);
         mWidth = w;
         mHeight = h;
-        if (w <= 0 || h <= 0) {
+        rebuildShaders();
+    }
+
+    private void rebuildShaders() {
+        if (mWidth <= 0 || mHeight <= 0) {
             return;
         }
         mBasePaint.setShader(new LinearGradient(
-                0f, 0f, 0f, h,
-                new int[]{BASE_TOP, BASE_MID, BASE_BOTTOM},
+                0f, 0f, 0f, mHeight,
+                mDark
+                        ? new int[]{D_BASE_TOP, D_BASE_MID, D_BASE_BOTTOM}
+                        : new int[]{L_BASE_TOP, L_BASE_MID, L_BASE_BOTTOM},
                 new float[]{0f, 0.48f, 1f},
                 Shader.TileMode.CLAMP));
 
-        final float maxDim = Math.max(w, h);
+        final float maxDim = Math.max(mWidth, mHeight);
         mBlushShader = new RadialGradient(
                 0f, 0f, maxDim * 0.62f,
-                new int[]{BLUSH_START, BLUSH_MID, BLUSH_END},
+                mDark
+                        ? new int[]{D_BLUSH_START, D_BLUSH_MID, D_BLUSH_END}
+                        : new int[]{L_BLUSH_START, L_BLUSH_MID, L_BLUSH_END},
                 new float[]{0f, 0.52f, 1f},
                 Shader.TileMode.CLAMP);
         mBlushPaint.setShader(mBlushShader);
 
         mIrisShader = new RadialGradient(
                 0f, 0f, maxDim * 0.58f,
-                new int[]{IRIS_START, IRIS_END},
+                mDark
+                        ? new int[]{D_IRIS_START, D_IRIS_END}
+                        : new int[]{L_IRIS_START, L_IRIS_END},
                 new float[]{0f, 1f},
                 Shader.TileMode.CLAMP);
         mIrisPaint.setShader(mIrisShader);
 
         mSkyShader = new RadialGradient(
                 0f, 0f, maxDim * 0.66f,
-                new int[]{SKY_START, SKY_END},
+                mDark
+                        ? new int[]{D_SKY_START, D_SKY_END}
+                        : new int[]{L_SKY_START, L_SKY_END},
                 new float[]{0f, 1f},
                 Shader.TileMode.CLAMP);
         mSkyPaint.setShader(mSkyShader);
@@ -109,7 +153,7 @@ public class AuroraView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (mWidth <= 0 || mHeight <= 0) {
+        if (mWidth <= 0 || mHeight <= 0 || mBlushShader == null) {
             return;
         }
         canvas.drawRect(0f, 0f, mWidth, mHeight, mBasePaint);
@@ -118,20 +162,19 @@ public class AuroraView extends View {
         final float w = mWidth;
         final float h = mHeight;
 
-        // Subtle integer-harmonic Lissajous drift so loop wraps seamlessly with zero jump.
-        final float blushX = w * (0.62f + 0.075f * (float) Math.sin(t));
-        final float blushY = h * (0.46f + 0.055f * (float) Math.cos(t));
+        final float blushX = w * (0.64f + 0.075f * (float) Math.sin(t));
+        final float blushY = h * (0.44f + 0.055f * (float) Math.cos(t));
         mBlushMatrix.setTranslate(blushX, blushY);
         mBlushShader.setLocalMatrix(mBlushMatrix);
         canvas.drawRect(0f, 0f, w, h, mBlushPaint);
 
-        final float irisX = w * (0.18f + 0.08f * (float) Math.sin(t + 2.1f));
+        final float irisX = w * (0.17f + 0.08f * (float) Math.sin(t + 2.1f));
         final float irisY = h * (0.14f + 0.045f * (float) Math.cos(t * 2f + 0.6f));
         mIrisMatrix.setTranslate(irisX, irisY);
         mIrisShader.setLocalMatrix(mIrisMatrix);
         canvas.drawRect(0f, 0f, w, h, mIrisPaint);
 
-        final float skyX = w * (0.52f + 0.09f * (float) Math.cos(t + 1.2f));
+        final float skyX = w * (0.50f + 0.09f * (float) Math.cos(t + 1.2f));
         final float skyY = h * (0.94f + 0.04f * (float) Math.sin(t + 0.8f));
         mSkyMatrix.setTranslate(skyX, skyY);
         mSkyShader.setLocalMatrix(mSkyMatrix);

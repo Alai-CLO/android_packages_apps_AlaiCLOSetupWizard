@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Lunaris CLO Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <color name="lunaris_accent">#89A8FF</color>
+    <color name="lineage_accent">@color/lunaris_accent</color>
+    <color name="lunaris_accent_soft">#2E89A8FF</color>
+    <color name="lunaris_accent_border">#5589A8FF</color>
+    <color name="lunaris_halo_color">#38C084FC</color>
+
+    <color name="pill_primary_bg">#FFF5F7FF</color>
+    <color name="pill_primary_text">#FF0B0D12</color>
+    <color name="pill_secondary_bg">#1CFFFFFF</color>
+    <color name="pill_secondary_stroke">#2EFFFFFF</color>
+
+    <color name="codename_chip_bg">#24FFFFFF</color>
+    <color name="codename_chip_stroke">#38FFFFFF</color>
+    <color name="codename_chip_text">#FFF2F4FC</color>
+
+    <color name="button_bar_text_enabled">#FFF2F4FC</color>
+    <color name="button_bar_text_disabled">#55F2F4FC</color>
+
+    <color name="divider">#24FFFFFF</color>
+
+    <color name="sud_glif_background_color">#00000000</color>
+    <color name="setup_card_background">#A81B1F30</color>
+    <color name="setup_card_stroke">#24FFFFFF</color>
+
+    <color name="sw_text_primary">#FFF2F4FC</color>
+    <color name="sw_text_secondary">#B0E2E8F0</color>
+    <color name="sw_warning_text">#FFFCD9A8</color>
+    <color name="sw_warning_icon">#FFF5B461</color>
+    <color name="sw_page_background">#FF090B14</color>
+</resources>

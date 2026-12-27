@@ -20,9 +20,14 @@ import android.hardware.camera2.CameraDevice;
 import android.hardware.camera2.CameraManager;
 import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.params.StreamConfigurationMap;
+import android.hardware.face.FaceEnrollOptions;
+import android.hardware.face.FaceManager;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.Looper;
+import android.os.UserHandle;
 import android.util.Log;
 import android.util.Size;
 import android.view.Surface;
@@ -36,24 +41,45 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 
+import com.android.internal.widget.LockPatternUtils;
+import com.android.internal.widget.VerifyCredentialResponse;
 import com.google.android.setupcompat.util.WizardManagerHelper;
 
 import java.util.Collections;
 
 import org.lineageos.setupwizard.util.Illustrations;
 import org.lineageos.setupwizard.util.SetupWizardUtils;
+import org.lineageos.setupwizard.widget.CheckmarkView;
 
+/**
+ * In-wizard Face Unlock setup using FaceManager.enroll() directly with the
+ * Gatekeeper handle captured when the user set their lock — no double PIN
+ * prompt and no jump into AOSP Settings. Shows an animated checkmark on
+ * completion and advances straight to FinishActivity.
+ */
 public class FaceUnlockActivity extends BaseSetupWizardActivity {
 
     private static final String TAG = "FaceUnlockActivity";
     private static final String ACTION_FACE_ENROLL = "android.settings.FACE_ENROLL";
 
+    private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private View mIntroContainer;
     private View mCameraContainer;
     private TextureView mPreviewView;
     private TextView mPromptText;
+    private CheckmarkView mCheckmark;
 
     private boolean mPreviewMode;
+    private boolean mDirectEnrollActive;
+    private boolean mCompleted;
+
+    private FaceManager mFaceManager;
+    private LockPatternUtils mLockPatternUtils;
+    private CancellationSignal mCancelSignal;
+    private long mChallenge;
+    private int mSensorId = -1;
+    private boolean mHasChallenge;
+
     private ActivityResultLauncher<Intent> mEnrollLauncher;
     private ActivityResultLauncher<String> mCameraPermLauncher;
 
@@ -69,6 +95,7 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
 
         if (!SetupWizardUtils.isDeviceSecure(this)
                 || !SetupWizardUtils.hasFace(this)) {
+            clearGatekeeperHandle();
             finishAction(RESULT_SKIP);
             return;
         }
@@ -78,6 +105,10 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
         mCameraContainer = findViewById(R.id.face_camera_container);
         mPreviewView = findViewById(R.id.face_camera_preview);
         mPromptText = findViewById(R.id.face_prompt_text);
+        mCheckmark = findViewById(R.id.face_checkmark);
+
+        mFaceManager = getSystemService(FaceManager.class);
+        mLockPatternUtils = new LockPatternUtils(this);
 
         final View circle = findViewById(R.id.face_camera_circle);
         circle.setOutlineProvider(new ViewOutlineProvider() {
@@ -98,7 +129,7 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
                 new ActivityResultContracts.RequestPermission(),
                 granted -> {
                     if (granted) {
-                        startCameraIfReady();
+                        startEnrollmentOnSurfaceIfReady();
                     } else if (mPromptText != null) {
                         mPromptText.setText(R.string.setup_face_camera_permission);
                     }
@@ -107,8 +138,8 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
         mPreviewView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override
             public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int w, int h) {
-                if (mPreviewMode) {
-                    openFrontCamera();
+                if (mPreviewMode && !mCompleted) {
+                    startEnrollmentOnSurfaceIfReady();
                 }
             }
 
@@ -119,6 +150,7 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
 
             @Override
             public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surface) {
+                cancelDirectEnroll();
                 closeCamera();
                 return true;
             }
@@ -133,9 +165,9 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (mPreviewMode) {
+        if (mPreviewMode && !mCompleted) {
             startCameraThread();
-            startCameraIfReady();
+            startEnrollmentOnSurfaceIfReady();
         }
         refreshEnrollmentState();
     }
@@ -143,6 +175,7 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        cancelDirectEnroll();
         closeCamera();
         stopCameraThread();
     }
@@ -150,25 +183,26 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        mMainHandler.removeCallbacksAndMessages(null);
+        cancelDirectEnroll();
         closeCamera();
         stopCameraThread();
-        if (mEnrollLauncher != null) {
-            mEnrollLauncher.unregister();
-        }
-        if (mCameraPermLauncher != null) {
-            mCameraPermLauncher.unregister();
-        }
+        if (mEnrollLauncher != null) mEnrollLauncher.unregister();
+        if (mCameraPermLauncher != null) mCameraPermLauncher.unregister();
     }
 
     private void refreshEnrollmentState() {
         if (mIntroContainer == null) return;
-        final boolean enrolled = SetupWizardUtils.hasEnrolledFace(this);
+        final boolean enrolled = mCompleted || SetupWizardUtils.hasEnrolledFace(this);
         if (enrolled) {
             setNextText(R.string.next);
+            setNextAllowed(true);
         } else if (mPreviewMode) {
             setNextText(R.string.lock_entry_continue);
+            setNextAllowed(!mDirectEnrollActive);
         } else {
             setNextText(R.string.setup_face_button);
+            setNextAllowed(true);
         }
     }
 
@@ -181,10 +215,175 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
         startCameraThread();
 
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            startCameraIfReady();
+            startEnrollmentOnSurfaceIfReady();
         } else {
             mCameraPermLauncher.launch(Manifest.permission.CAMERA);
         }
+    }
+
+    private void startEnrollmentOnSurfaceIfReady() {
+        if (mCompleted || mDirectEnrollActive || mPreviewView == null
+                || !mPreviewView.isAvailable()) {
+            return;
+        }
+        final Bundle bag = SetupWizardApp.getSettingsBundle();
+        final long gkPwHandle = bag.getLong(SetupWizardApp.KEY_GK_PW_HANDLE, 0L);
+        if (mFaceManager != null && gkPwHandle != 0L) {
+            startDirectFaceEnroll(gkPwHandle);
+        } else {
+            // Fallback preview only if no Gatekeeper handle exists.
+            openFrontCamera();
+            setNextAllowed(true);
+        }
+    }
+
+    private void startDirectFaceEnroll(long gkPwHandle) {
+        final int userId = UserHandle.myUserId();
+        setNextAllowed(false);
+        try {
+            mFaceManager.generateChallenge(userId, (sensorId, uid, challenge) -> {
+                mSensorId = sensorId;
+                mChallenge = challenge;
+                mHasChallenge = true;
+                new Thread(() -> {
+                    byte[] hat = null;
+                    try {
+                        final VerifyCredentialResponse resp =
+                                mLockPatternUtils.verifyGatekeeperPasswordHandle(
+                                        gkPwHandle, challenge, userId);
+                        if (resp != null && resp.isMatched()) {
+                            hat = resp.getGatekeeperHAT();
+                        }
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Face gatekeeper verification failed", t);
+                    }
+                    final byte[] finalHat = hat;
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed() || mCompleted) return;
+                        if (finalHat == null || mPreviewView == null
+                                || !mPreviewView.isAvailable()) {
+                            revokeChallengeIfNeeded();
+                            openFrontCamera();
+                            setNextAllowed(true);
+                            return;
+                        }
+                        beginFaceEnrollWithSurface(finalHat, userId);
+                    });
+                }).start();
+            });
+        } catch (Throwable t) {
+            Log.w(TAG, "Face challenge failed, falling back to preview", t);
+            openFrontCamera();
+            setNextAllowed(true);
+        }
+    }
+
+    private void beginFaceEnrollWithSurface(byte[] hat, int userId) {
+        final SurfaceTexture st = mPreviewView.getSurfaceTexture();
+        if (st == null) return;
+        st.setDefaultBufferSize(640, 480);
+        final Surface surface = new Surface(st);
+        mCancelSignal = new CancellationSignal();
+        mDirectEnrollActive = true;
+        final FaceEnrollOptions options = new FaceEnrollOptions.Builder()
+                .setEnrollReason(FaceEnrollOptions.ENROLL_REASON_SUW)
+                .build();
+        try {
+            mFaceManager.enroll(userId, hat, mCancelSignal, mFaceCallback,
+                    new int[0], surface, false, options);
+        } catch (Throwable t) {
+            Log.w(TAG, "Direct face enroll failed, falling back to preview", t);
+            mDirectEnrollActive = false;
+            revokeChallengeIfNeeded();
+            openFrontCamera();
+            setNextAllowed(true);
+        }
+    }
+
+    private final FaceManager.EnrollmentCallback mFaceCallback =
+            new FaceManager.EnrollmentCallback() {
+                @Override
+                public void onEnrollmentProgress(int remaining) {
+                    runOnUiThread(() -> {
+                        if (remaining == 0 && !mCompleted) {
+                            onFaceEnrollmentCompleted();
+                        }
+                    });
+                }
+
+                @Override
+                public void onEnrollmentHelp(int helpMsgId, CharSequence helpString) {
+                    runOnUiThread(() -> {
+                        if (!mCompleted && mPromptText != null && helpString != null
+                                && helpString.length() > 0) {
+                            mPromptText.setText(helpString);
+                        }
+                    });
+                }
+
+                @Override
+                public void onEnrollmentError(int errMsgId, CharSequence errString) {
+                    runOnUiThread(() -> {
+                        mDirectEnrollActive = false;
+                        revokeChallengeIfNeeded();
+                        if (mCompleted) return;
+                        if (mPromptText != null && errString != null && errString.length() > 0) {
+                            mPromptText.setText(errString);
+                        }
+                        openFrontCamera();
+                        setNextAllowed(true);
+                    });
+                }
+            };
+
+    private void onFaceEnrollmentCompleted() {
+        mCompleted = true;
+        mDirectEnrollActive = false;
+        revokeChallengeIfNeeded();
+        clearGatekeeperHandle();
+        closeCamera();
+        if (mPreviewView != null) {
+            mPreviewView.setAlpha(0.25f);
+        }
+        if (mPromptText != null) {
+            mPromptText.setText(R.string.setup_face_complete);
+        }
+        if (mCheckmark != null) {
+            mCheckmark.play();
+        }
+        setNextAllowed(true);
+        setNextText(R.string.next);
+        mMainHandler.postDelayed(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                nextAction(RESULT_OK);
+            }
+        }, 950);
+    }
+
+    private void cancelDirectEnroll() {
+        if (mCancelSignal != null) {
+            try {
+                mCancelSignal.cancel();
+            } catch (Throwable ignored) {
+            }
+            mCancelSignal = null;
+        }
+        mDirectEnrollActive = false;
+        revokeChallengeIfNeeded();
+    }
+
+    private void revokeChallengeIfNeeded() {
+        if (mHasChallenge && mFaceManager != null && mSensorId >= 0) {
+            try {
+                mFaceManager.revokeChallenge(mSensorId, UserHandle.myUserId(), mChallenge);
+            } catch (Throwable ignored) {
+            }
+            mHasChallenge = false;
+        }
+    }
+
+    private void clearGatekeeperHandle() {
+        SetupWizardApp.getSettingsBundle().remove(SetupWizardApp.KEY_GK_PW_HANDLE);
     }
 
     private void startCameraThread() {
@@ -205,14 +404,8 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
         mCameraHandler = null;
     }
 
-    private void startCameraIfReady() {
-        if (mPreviewView != null && mPreviewView.isAvailable()) {
-            openFrontCamera();
-        }
-    }
-
     private void openFrontCamera() {
-        if (mCameraDevice != null) return;
+        if (mCameraDevice != null || mDirectEnrollActive || mCompleted) return;
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             return;
         }
@@ -228,8 +421,8 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
                     final StreamConfigurationMap map =
                             chars.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
                     if (map != null) {
-                        final Size[] sizes = map.getOutputSizes(SurfaceTexture.class);
-                        mPreviewSize = pickSquareFriendlySize(sizes);
+                        mPreviewSize = pickSquareFriendlySize(
+                                map.getOutputSizes(SurfaceTexture.class));
                     }
                     break;
                 }
@@ -338,15 +531,15 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     }
 
     private void onEnrollResult(ActivityResult result) {
-        refreshEnrollmentState();
         if (SetupWizardUtils.hasEnrolledFace(this)) {
-            nextAction(RESULT_OK);
+            onFaceEnrollmentCompleted();
         }
     }
 
     @Override
     protected void onNextPressed() {
-        if (SetupWizardUtils.hasEnrolledFace(this)) {
+        if (mCompleted || SetupWizardUtils.hasEnrolledFace(this)) {
+            clearGatekeeperHandle();
             nextAction(RESULT_OK);
             return;
         }
@@ -354,7 +547,8 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
             enterCameraPreview();
             return;
         }
-        // Release camera before launching real system face enrollment.
+        // Only launch system Settings fallback if direct FaceManager enrollment couldn't start.
+        cancelDirectEnroll();
         closeCamera();
         final Intent intent = new Intent(ACTION_FACE_ENROLL)
                 .putExtra(WizardManagerHelper.EXTRA_IS_SETUP_FLOW, true)
@@ -364,6 +558,8 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
 
     @Override
     protected void onSkipPressed() {
+        cancelDirectEnroll();
+        clearGatekeeperHandle();
         closeCamera();
         nextAction(RESULT_SKIP);
     }

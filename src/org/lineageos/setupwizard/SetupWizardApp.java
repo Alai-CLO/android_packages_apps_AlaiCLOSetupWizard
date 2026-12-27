@@ -8,6 +8,7 @@ package org.lineageos.setupwizard;
 
 import android.app.Application;
 import android.app.StatusBarManager;
+import android.app.UiModeManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -68,7 +69,16 @@ public class SetupWizardApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        // Default to Light on first boot, then follow the user's chosen theme live.
+        final android.content.SharedPreferences prefs = SetupWizardUtils.getPrefs(this);
+        if (!prefs.getBoolean("theme_default_applied", false)) {
+            final UiModeManager uiModeManager = getSystemService(UiModeManager.class);
+            if (uiModeManager != null) {
+                uiModeManager.setNightModeActivated(false);
+            }
+            prefs.edit().putBoolean("theme_default_applied", true).apply();
+        }
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
         if (LOGV) {
             Log.v(TAG, "onCreate()");
         }

@@ -8,6 +8,7 @@ package org.lineageos.setupwizard.widget;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -137,11 +138,13 @@ public class FingerprintProgressView extends View {
         super(context, attrs, defStyleAttr);
         final int accent = context.getColor(R.color.lunaris_accent);
         final float density = context.getResources().getDisplayMetrics().density;
+        final boolean dark = (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
 
         mBasePaint.setStyle(Paint.Style.STROKE);
         mBasePaint.setStrokeCap(Paint.Cap.ROUND);
         mBasePaint.setStrokeJoin(Paint.Join.ROUND);
-        mBasePaint.setColor(0x28141824);
+        mBasePaint.setColor(dark ? 0x38FFFFFF : 0x28141824);
 
         mFillPaint.setStyle(Paint.Style.STROKE);
         mFillPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -150,7 +153,7 @@ public class FingerprintProgressView extends View {
 
         mTrackPaint.setStyle(Paint.Style.STROKE);
         mTrackPaint.setStrokeWidth(3.5f * density);
-        mTrackPaint.setColor(0x16141824);
+        mTrackPaint.setColor(dark ? 0x24FFFFFF : 0x16141824);
 
         mArcPaint.setStyle(Paint.Style.STROKE);
         mArcPaint.setStrokeWidth(3.5f * density);

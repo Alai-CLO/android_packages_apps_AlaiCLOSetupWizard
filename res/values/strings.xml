@@ -113,10 +113,28 @@
 
     <string name="setup_face_title">Face unlock</string>
     <string name="setup_face_summary">Unlock just by looking at your phone.</string>
-    <string name="setup_face_button">Set up face unlock</string>
+    <string name="setup_face_button">Set up</string>
+    <string name="setup_face_complete">Face added</string>
     <string name="setup_face_prompt">Center your face and blink slowly</string>
     <string name="setup_face_warning_body">Less secure than a PIN or password. Someone who looks like you could unlock it.</string>
     <string name="setup_face_camera_permission">Camera access is needed to preview your face.</string>
+
+    <!-- Network page -->
+    <string name="setup_network_title">Connect to Wi-Fi</string>
+    <string name="setup_network_summary">Pick a network to get online, or skip for now.</string>
+    <string name="setup_network_wifi_toggle">Wi-Fi</string>
+    <string name="setup_network_wifi_on">Scanning for nearby networks</string>
+    <string name="setup_network_wifi_off">Turn on Wi-Fi to see networks</string>
+    <string name="setup_network_empty">No networks found yet</string>
+    <string name="setup_network_connected">Connected</string>
+    <string name="setup_network_secured">Secured</string>
+    <string name="setup_network_open">Open</string>
+    <string name="setup_network_more">More network options</string>
+    <string name="setup_network_more_summary">Open full Wi-Fi and mobile data settings</string>
+    <string name="setup_network_connect">Connect</string>
+    <string name="setup_network_password_hint">Network password</string>
+    <string name="setup_network_connecting">Connecting\u2026</string>
+    <string name="setup_network_failed">Couldn\'t connect. Check the password and try again.</string>
 
     <!-- What's next: Navigation page -->
     <string name="setup_navigation">Navigation</string>

@@ -8,14 +8,19 @@ package org.lineageos.setupwizard;
 import static com.google.android.setupcompat.util.ResultCodes.RESULT_SKIP;
 
 import android.content.Intent;
+import android.hardware.biometrics.SensorLocationInternal;
 import android.hardware.fingerprint.FingerprintEnrollOptions;
 import android.hardware.fingerprint.FingerprintManager;
+import android.hardware.fingerprint.FingerprintSensorPropertiesInternal;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
@@ -26,6 +31,8 @@ import com.android.internal.widget.LockPatternUtils;
 import com.android.internal.widget.VerifyCredentialResponse;
 import com.google.android.setupcompat.util.WizardManagerHelper;
 
+import java.util.List;
+
 import org.lineageos.setupwizard.util.SetupWizardUtils;
 import org.lineageos.setupwizard.widget.FingerprintProgressView;
 
@@ -35,6 +42,8 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
 
     private FingerprintProgressView mProgressView;
     private TextView mSensorHint;
+    private View mUdfpsGuide;
+    private View mRootOverlay;
     private FingerprintManager mFingerprintManager;
     private LockPatternUtils mLockPatternUtils;
     private CancellationSignal mCancelSignal;
@@ -59,8 +68,10 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
         getGlifLayout().setDescriptionText(getString(R.string.setup_fingerprint_summary));
         setNextText(R.string.lock_entry_continue);
 
+        mRootOverlay = findViewById(R.id.fingerprint_root_overlay);
         mProgressView = findViewById(R.id.fingerprint_progress_view);
         mSensorHint = findViewById(R.id.fingerprint_sensor_hint);
+        mUdfpsGuide = findViewById(R.id.fingerprint_udfps_guide);
         mFingerprintManager = getSystemService(FingerprintManager.class);
         mLockPatternUtils = new LockPatternUtils(this);
 
@@ -68,12 +79,13 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
                 new ActivityResultContracts.StartActivityForResult(),
                 this::onEnrollResult);
 
-        // Allow tapping the guide only as fallback if direct in-wizard enrollment isn't active.
-        findViewById(R.id.fingerprint_udfps_guide).setOnClickListener(v -> {
+        mUdfpsGuide.setOnClickListener(v -> {
             if (!mCompleted && !mEnrolling) {
                 launchSystemEnroll();
             }
         });
+
+        positionUdfpsGuide();
 
         if (SetupWizardUtils.hasEnrolledFingerprints(this)) {
             markCompleted(false);
@@ -81,6 +93,67 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
             setNextAllowed(false);
             startDirectEnrollmentIfPossible();
         }
+    }
+
+    /**
+     * Aligns the guide icon pixel-accurately over the physical UDFPS sensor
+     * using FingerprintManager's real SensorLocationInternal coordinates.
+     */
+    private void positionUdfpsGuide() {
+        if (mFingerprintManager == null || mUdfpsGuide == null || mRootOverlay == null) {
+            return;
+        }
+        SensorLocationInternal udfpsLoc = null;
+        try {
+            final List<FingerprintSensorPropertiesInternal> propsList =
+                    mFingerprintManager.getSensorPropertiesInternal();
+            if (propsList != null) {
+                final String displayId = getDisplay() != null ? getDisplay().getUniqueId() : "";
+                for (FingerprintSensorPropertiesInternal props : propsList) {
+                    if (props.isAnyUdfpsType()) {
+                        SensorLocationInternal loc = props.getLocation(displayId);
+                        if (loc == null || loc.sensorRadius <= 0) {
+                            loc = props.getLocation();
+                        }
+                        if (loc != null && loc.sensorRadius > 0) {
+                            udfpsLoc = loc;
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Unable to query UDFPS sensor coordinates", t);
+        }
+
+        if (udfpsLoc == null) {
+            return;
+        }
+        final SensorLocationInternal loc = udfpsLoc;
+        mRootOverlay.post(() -> {
+            if (mUdfpsGuide == null || mSensorHint == null || mRootOverlay == null) return;
+            final int[] origin = new int[2];
+            mRootOverlay.getLocationOnScreen(origin);
+            final int diameter = Math.max(dp(56), loc.sensorRadius * 2);
+            final int left = loc.sensorLocationX - origin[0] - diameter / 2;
+            final int top = loc.sensorLocationY - origin[1] - diameter / 2;
+
+            final FrameLayout.LayoutParams guideLp =
+                    new FrameLayout.LayoutParams(diameter, diameter, Gravity.TOP | Gravity.START);
+            guideLp.leftMargin = Math.max(0, left);
+            guideLp.topMargin = Math.max(0, top);
+            mUdfpsGuide.setLayoutParams(guideLp);
+
+            final int hintMarginTop = Math.max(dp(16),
+                    top - mSensorHint.getHeight() - dp(18));
+            final FrameLayout.LayoutParams hintLp =
+                    new FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.WRAP_CONTENT,
+                            Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            hintLp.topMargin = hintMarginTop;
+            mSensorHint.setLayoutParams(hintLp);
+        });
     }
 
     @Override
@@ -175,17 +248,14 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
                         if (mMaxSteps < 0) {
                             mMaxSteps = Math.max(1, remaining + 1);
                         }
-                        if (mProgressView != null) {
-                            mProgressView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-                        }
+                        mProgressView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
                         final float progress = Math.max(0f,
                                 Math.min(1f, (float) (mMaxSteps - remaining) / mMaxSteps));
                         mProgressView.setProgress(progress, true);
                         if (remaining == 0) {
                             mEnrolling = false;
                             revokeChallengeIfNeeded();
-                            SetupWizardApp.getSettingsBundle().remove(
-                                    SetupWizardApp.KEY_GK_PW_HANDLE);
+                            // Keep KEY_GK_PW_HANDLE so FaceUnlockActivity doesn't re-prompt PIN.
                             markCompleted(true);
                         }
                     });
@@ -257,6 +327,10 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
         }
     }
 
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
     @Override
     protected void onNextPressed() {
         if (mCompleted || SetupWizardUtils.hasEnrolledFingerprints(this)) {
@@ -267,7 +341,6 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
 
     @Override
     protected void onSkipPressed() {
-        // Skipping fingerprint still proceeds to Face unlock.
         cancelDirectEnrollment();
         nextAction(RESULT_SKIP);
     }

@@ -56,7 +56,7 @@
                             android:duplicateParentState="true"
                             android:clickable="false"
                             android:layout_marginStart="16dp"
-                            android:theme="@style/Theme.Material3.DynamicColors.Light"
+                            android:theme="@style/Theme.Material3.DynamicColors.DayNight"
                             style="@style/SetupCardSwitch" />
 
                     </LinearLayout>

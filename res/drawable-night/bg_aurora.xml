@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Lunaris CLO Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Refined midnight obsidian -> velvet indigo -> deep sapphire base -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="#FF090B14"
+                android:centerColor="#FF121022"
+                android:endColor="#FF091A34" />
+        </shape>
+    </item>
+    <!-- Soft muted orchid-rose mist at mid-right -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.68"
+                android:centerY="0.44"
+                android:gradientRadius="62%p"
+                android:startColor="#48B86A9C"
+                android:centerColor="#1E7B4A8A"
+                android:endColor="#007B4A8A" />
+        </shape>
+    </item>
+    <!-- Cool deep periwinkle glow at top-left -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.16"
+                android:centerY="0.14"
+                android:gradientRadius="58%p"
+                android:startColor="#424C63E6"
+                android:endColor="#004C63E6" />
+        </shape>
+    </item>
+    <!-- Calm sapphire wash anchoring the bottom controls -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.50"
+                android:centerY="0.96"
+                android:gradientRadius="66%p"
+                android:startColor="#553274E0"
+                android:endColor="#003274E0" />
+        </shape>
+    </item>
+</layer-list>

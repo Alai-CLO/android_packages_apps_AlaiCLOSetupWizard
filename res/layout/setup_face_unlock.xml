@@ -51,7 +51,7 @@
                         android:layout_height="20dp"
                         android:layout_marginEnd="12dp"
                         android:src="@drawable/ic_info_outline"
-                        android:tint="#B45309"
+                        android:tint="@color/sw_warning_icon"
                         android:contentDescription="@null" />
 
                     <TextView
@@ -61,12 +61,12 @@
                         android:fontFamily="google-sans-flex"
                         android:textSize="12.5sp"
                         android:lineSpacingExtra="2sp"
-                        android:textColor="#78350F"
+                        android:textColor="@color/sw_warning_text"
                         android:text="@string/setup_face_warning_body" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Live circular front-camera overlay state -->
+            <!-- Live circular front-camera enrollment state -->
             <LinearLayout
                 android:id="@+id/face_camera_container"
                 android:layout_width="match_parent"
@@ -98,6 +98,13 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent" />
                     </FrameLayout>
+
+                    <org.lineageos.setupwizard.widget.CheckmarkView
+                        android:id="@+id/face_checkmark"
+                        android:layout_width="112dp"
+                        android:layout_height="112dp"
+                        android:layout_gravity="center"
+                        android:visibility="gone" />
                 </FrameLayout>
 
                 <TextView
@@ -108,7 +115,7 @@
                     android:fontFamily="google-sans-flex"
                     android:textFontWeight="500"
                     android:textSize="16sp"
-                    android:textColor="#FF141824"
+                    android:textColor="@color/sw_text_primary"
                     android:gravity="center"
                     android:text="@string/setup_face_prompt" />
             </LinearLayout>

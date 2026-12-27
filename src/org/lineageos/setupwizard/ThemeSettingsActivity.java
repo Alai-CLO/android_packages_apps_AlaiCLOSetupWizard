@@ -25,6 +25,7 @@ public class ThemeSettingsActivity extends BaseSetupWizardActivity {
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
                 ? R.id.radio_dark : R.id.radio_light);
         radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (uiModeManager == null) return;
             if (checkedId == R.id.radio_dark) {
                 uiModeManager.setNightModeActivated(true);
             } else if (checkedId == R.id.radio_light) {

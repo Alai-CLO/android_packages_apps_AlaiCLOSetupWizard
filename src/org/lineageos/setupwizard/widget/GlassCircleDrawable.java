@@ -7,9 +7,11 @@ package org.lineageos.setupwizard.widget;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
+import android.graphics.ColorFilter;
+import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
@@ -24,7 +26,7 @@ import com.android.internal.graphics.drawable.BackgroundBlurDrawable;
 /**
  * Circular keypad button background that follows the active system
  * AxBlurCustomization preset (Realistic / Natural / Soft / OFF) using
- * BackgroundBlurDrawable and AxBlurRimPainter when available.
+ * BackgroundBlurDrawable and AxBlurRimPainter in both Light and Dark themes.
  */
 public final class GlassCircleDrawable {
 
@@ -35,37 +37,47 @@ public final class GlassCircleDrawable {
         final float density = context.getResources().getDisplayMetrics().density;
         final AxBlurCustomization blur = AxBlurCustomization.getInstance(context);
         final AxBlurRimPainter rimPainter = new AxBlurRimPainter();
+        final boolean dark = (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
 
         final RimOverlayDrawable rimOverlay = new RimOverlayDrawable(blur, rimPainter, density);
         final GradientDrawable fallbackFill = new GradientDrawable();
         fallbackFill.setShape(GradientDrawable.OVAL);
-        fallbackFill.setColor(0xD8FFFFFF);
-        fallbackFill.setStroke(Math.max(1, Math.round(density)), 0x1A0F172A);
 
         final GradientDrawable mask = new GradientDrawable();
         mask.setShape(GradientDrawable.OVAL);
         mask.setColor(Color.WHITE);
 
         final BackgroundBlurDrawable[] blurHolder = new BackgroundBlurDrawable[1];
+        final LayerDrawable layers = new LayerDrawable(new Drawable[] {fallbackFill, rimOverlay});
+
         final Runnable sync = () -> {
             final AxBlurCustomization.State state = blur.getState();
             final boolean blurOn = state.radiusEnabled && state.getRadiusDp() > 0f;
             final boolean rimOn = state.rim != null && state.rim.enabled;
             final int fillColor;
+            final int strokeColor;
+            final int strokeW;
+
             if (!blurOn) {
-                fillColor = 0xFFFFFFFF;
-                fallbackFill.setStroke(Math.max(1, Math.round(density)), 0x1E0F172A);
+                fillColor = dark ? 0xFF1B1F30 : 0xFFFFFFFF;
+                strokeColor = dark ? 0x26FFFFFF : 0x1E0F172A;
+                strokeW = Math.max(1, Math.round(density));
             } else if (rimOn && state.rim.style == AxBlurCustomization.RIM_STYLE_CLASSIC) {
-                fillColor = 0xD4FFFFFF;
-                fallbackFill.setStroke(Math.max(1, Math.round(density)), 0x44FFFFFF);
+                fillColor = dark ? 0xC41A1F30 : 0xD8FFFFFF;
+                strokeColor = dark ? 0x2AFFFFFF : 0x44FFFFFF;
+                strokeW = Math.max(1, Math.round(density));
             } else if (rimOn && state.rim.strength >= 0.95f) {
-                fillColor = 0x70FFFFFF;
-                fallbackFill.setStroke(Math.max(1, Math.round(1.4f * density)), 0xCCFFFFFF);
+                fillColor = dark ? 0x5C1B2238 : 0x6BFFFFFF;
+                strokeColor = dark ? 0x55FFFFFF : 0xCCFFFFFF;
+                strokeW = Math.max(1, Math.round(1.4f * density));
             } else {
-                fillColor = 0xA8FFFFFF;
-                fallbackFill.setStroke(Math.max(1, Math.round(1.1f * density)), 0x99FFFFFF);
+                fillColor = dark ? 0x901B2032 : 0xA8FFFFFF;
+                strokeColor = dark ? 0x38FFFFFF : 0x99FFFFFF;
+                strokeW = Math.max(1, Math.round(1.1f * density));
             }
             fallbackFill.setColor(fillColor);
+            fallbackFill.setStroke(strokeW, strokeColor);
             if (blurHolder[0] != null) {
                 blurHolder[0].setColor(fillColor);
                 blurHolder[0].setBlurRadius(blurOn
@@ -76,8 +88,8 @@ public final class GlassCircleDrawable {
             view.invalidate();
         };
 
-        final LayerDrawable layers = new LayerDrawable(new Drawable[] {fallbackFill, rimOverlay});
-        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x224E6EF2), layers, mask));
+        final int rippleColor = dark ? 0x3389A8FF : 0x224E6EF2;
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(rippleColor), layers, mask));
         sync.run();
 
         view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
@@ -110,7 +122,6 @@ public final class GlassCircleDrawable {
         private final AxBlurCustomization mBlur;
         private final AxBlurRimPainter mPainter;
         private final float mDensity;
-        private final Paint mDummy = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         RimOverlayDrawable(AxBlurCustomization blur, AxBlurRimPainter painter, float density) {
             mBlur = blur;
@@ -135,18 +146,14 @@ public final class GlassCircleDrawable {
         }
 
         @Override
-        public void setAlpha(int alpha) {
-            mDummy.setAlpha(alpha);
-        }
+        public void setAlpha(int alpha) {}
 
         @Override
-        public void setColorFilter(android.graphics.ColorFilter colorFilter) {
-            mDummy.setColorFilter(colorFilter);
-        }
+        public void setColorFilter(ColorFilter colorFilter) {}
 
         @Override
         public int getOpacity() {
-            return android.graphics.PixelFormat.TRANSLUCENT;
+            return PixelFormat.TRANSLUCENT;
         }
     }
 }
