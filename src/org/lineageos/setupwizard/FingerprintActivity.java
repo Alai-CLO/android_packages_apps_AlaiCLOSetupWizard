@@ -10,8 +10,6 @@ import static com.google.android.setupcompat.util.ResultCodes.RESULT_SKIP;
 import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.View;
-import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -24,7 +22,6 @@ import org.lineageos.setupwizard.util.SetupWizardUtils;
 
 public class FingerprintActivity extends BaseSetupWizardActivity {
 
-    private TextView mStatusPill;
     private ActivityResultLauncher<Intent> mEnrollLauncher;
 
     @Override
@@ -38,7 +35,6 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
         }
 
         getGlifLayout().setDescriptionText(getString(R.string.setup_fingerprint_summary));
-        mStatusPill = findViewById(R.id.fingerprint_status_pill);
         Illustrations.play(findViewById(R.id.fingerprint_illustration),
                 R.raw.fingerprint_unlock, true);
 
@@ -52,9 +48,7 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (mStatusPill != null) {
-            refreshEnrollmentState();
-        }
+        refreshEnrollmentState();
     }
 
     @Override
@@ -67,7 +61,6 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
 
     private void refreshEnrollmentState() {
         final boolean enrolled = SetupWizardUtils.hasEnrolledFingerprints(this);
-        mStatusPill.setVisibility(enrolled ? View.VISIBLE : View.GONE);
         setNextText(enrolled ? R.string.next : R.string.setup_fingerprint_button);
     }
 

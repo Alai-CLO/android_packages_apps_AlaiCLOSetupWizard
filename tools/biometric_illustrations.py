@@ -48,7 +48,7 @@ def arc_path(cx, cy, rx, ry, a0_deg, a1_deg, steps=18):
 
 
 def make_fingerprint_lottie():
-    cx, cy = 200.0, 200.0
+    cx, cy = 200.0, 206.0
     shapes = []
 
     # Soft breathing outer pulse ring
@@ -56,7 +56,7 @@ def make_fingerprint_lottie():
         "ty": "gr",
         "nm": "pulse_ring",
         "it": [
-            {"ty": "el", "nm": "el", "p": {"a": 0, "k": [cx, cy]}, "s": {"a": 0, "k": [290, 290]}},
+            {"ty": "el", "nm": "el", "p": {"a": 0, "k": [cx, 200.0]}, "s": {"a": 0, "k": [276, 276]}},
             {
                 "ty": "st", "nm": "st",
                 "c": {"a": 0, "k": ACCENT},
@@ -64,55 +64,67 @@ def make_fingerprint_lottie():
                     "a": 1,
                     "k": [
                         {"t": 0, "s": [0], "i": {"x": [0.22], "y": [1]}, "o": {"x": [0.4], "y": [0]}},
-                        {"t": 45, "s": [38], "i": {"x": [0.22], "y": [1]}, "o": {"x": [0.4], "y": [0]}},
-                        {"t": 115, "s": [0]},
+                        {"t": 48, "s": [32], "i": {"x": [0.22], "y": [1]}, "o": {"x": [0.4], "y": [0]}},
+                        {"t": 118, "s": [0]},
                     ],
                 },
-                "w": {"a": 0, "k": 5},
+                "w": {"a": 0, "k": 4.5},
                 "lc": 2, "lj": 2,
             },
             {
                 "ty": "tr",
-                "p": {"a": 0, "k": [cx, cy]}, "a": {"a": 0, "k": [cx, cy]},
-                "s": {"a": 1, "k": ease_kf(0, [82, 82], 115, [112, 112])},
+                "p": {"a": 0, "k": [cx, 200.0]}, "a": {"a": 0, "k": [cx, 200.0]},
+                "s": {"a": 1, "k": ease_kf(0, [86, 86], 118, [110, 110])},
                 "r": {"a": 0, "k": 0}, "o": {"a": 0, "k": 100},
             },
         ],
     })
 
-    # Base circle outline
+    # Clean base circle outline
     shapes.append({
         "ty": "gr",
         "nm": "base_ring",
         "it": [
-            {"ty": "el", "nm": "el", "p": {"a": 0, "k": [cx, cy]}, "s": {"a": 0, "k": [256, 256]}},
-            {"ty": "st", "nm": "st", "c": {"a": 0, "k": INK}, "o": {"a": 0, "k": 16}, "w": {"a": 0, "k": 4}, "lc": 2, "lj": 2},
+            {"ty": "el", "nm": "el", "p": {"a": 0, "k": [cx, 200.0]}, "s": {"a": 0, "k": [248, 248]}},
+            {"ty": "st", "nm": "st", "c": {"a": 0, "k": INK}, "o": {"a": 0, "k": 12}, "w": {"a": 0, "k": 3.5}, "lc": 2, "lj": 2},
             {"ty": "tr", "p": {"a": 0, "k": [0, 0]}, "a": {"a": 0, "k": [0, 0]}, "s": {"a": 0, "k": [100, 100]}, "r": {"a": 0, "k": 0}, "o": {"a": 0, "k": 100}},
         ],
     })
 
-    # Concentric fingerprint ridges drawing sequentially from inside out
-    ridges = [
-        # (rx, ry, start_deg, end_deg, start_f, end_f, color)
-        (18, 28, -140, 85, 6, 42, ACCENT),
-        (36, 52, -165, 110, 14, 54, ACCENT),
-        (54, 74, -195, 130, 22, 64, INK),
-        (72, 92, -155, 70, 30, 74, INK),
-        (72, 92, 95, 185, 38, 78, INK),
-        (90, 108, -135, 35, 42, 86, INK),
-        (90, 108, 60, 170, 48, 90, INK),
-    ]
-    for idx, (rx, ry, a0, a1, t0, t1, col) in enumerate(ridges):
+    # Perfectly symmetric nested fingerprint arches centered on x=200
+    def arch(name, rx, ry, a0, a1, t0, t1, col, w=9.5, y_off=0.0):
         shapes.append({
             "ty": "gr",
-            "nm": f"ridge_{idx}",
+            "nm": name,
             "it": [
-                {"ty": "sh", "nm": "p", "ks": {"a": 0, "k": arc_path(cx, cy + 6, rx, ry, a0, a1)}},
-                {"ty": "st", "nm": "st", "c": {"a": 0, "k": col}, "o": {"a": 0, "k": 92}, "w": {"a": 0, "k": 9}, "lc": 2, "lj": 2},
+                {"ty": "sh", "nm": "p", "ks": {"a": 0, "k": arc_path(cx, cy + y_off, rx, ry, a0, a1, steps=22)}},
+                {"ty": "st", "nm": "st", "c": {"a": 0, "k": col}, "o": {"a": 0, "k": 94}, "w": {"a": 0, "k": w}, "lc": 2, "lj": 2},
                 {"ty": "tm", "nm": "tm", "s": {"a": 0, "k": 0}, "e": {"a": 1, "k": ease_kf(t0, 0, t1, 100)}, "o": {"a": 0, "k": 0}},
                 {"ty": "tr", "p": {"a": 0, "k": [0, 0]}, "a": {"a": 0, "k": [0, 0]}, "s": {"a": 0, "k": [100, 100]}, "r": {"a": 0, "k": 0}, "o": {"a": 0, "k": 100}},
             ],
         })
+
+    # Center vertical core line
+    shapes.append({
+        "ty": "gr",
+        "nm": "core_stem",
+        "it": [
+            {"ty": "sh", "nm": "p", "ks": {"a": 0, "k": {"c": False, "v": [[cx, cy + 46], [cx, cy - 8]], "i": [[0, 0], [0, 0]], "o": [[0, 0], [0, 0]]}}},
+            {"ty": "st", "nm": "st", "c": {"a": 0, "k": ACCENT}, "o": {"a": 0, "k": 96}, "w": {"a": 0, "k": 9.5}, "lc": 2, "lj": 2},
+            {"ty": "tm", "nm": "tm", "s": {"a": 0, "k": 0}, "e": {"a": 1, "k": ease_kf(4, 0, 28, 100)}, "o": {"a": 0, "k": 0}},
+            {"ty": "tr", "p": {"a": 0, "k": [0, 0]}, "a": {"a": 0, "k": [0, 0]}, "s": {"a": 0, "k": [100, 100]}, "r": {"a": 0, "k": 0}, "o": {"a": 0, "k": 100}},
+        ],
+    })
+
+    # Symmetric arches radiating outward (angles centered around -90 deg = straight up)
+    arch("arch_1", 21, 31, -222, 42, 10, 40, ACCENT, y_off=-4)
+    arch("arch_2", 42, 54, -224, 44, 18, 52, INK, y_off=-2)
+    arch("arch_3", 63, 76, -214, 34, 26, 62, INK, y_off=-1)
+    # Outer upper brow arc (symmetric left/right)
+    arch("arch_4_top", 84, 96, -158, -22, 34, 72, ACCENT, y_off=0)
+    # Symmetric lower left & right side curves
+    arch("arch_4_l", 84, 96, 150, 188, 38, 76, INK, y_off=0)
+    arch("arch_4_r", 84, 96, -8, 30, 38, 76, INK, y_off=0)
 
     return {
         "v": "5.7.4", "fr": 60, "ip": 0, "op": 120, "w": 400, "h": 400,

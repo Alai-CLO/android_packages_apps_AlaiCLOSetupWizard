@@ -16,6 +16,14 @@
         android:layout_height="match_parent"
         style="@style/SudContentFrame">
 
+        <!-- Controls live at the top so the bottom UDFPS sensor area stays completely open -->
+        <org.lineageos.setupwizard.NavigationLayout
+            android:id="@+id/navigation_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:tag="top_nav"
+            app:showSkipButton="true" />
+
         <FrameLayout
             android:id="@+id/page"
             android:layout_width="match_parent"
@@ -25,61 +33,71 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:gravity="center"
                 android:orientation="vertical"
+                android:gravity="center_horizontal"
                 android:paddingHorizontal="8dp">
 
                 <com.airbnb.lottie.LottieAnimationView
                     android:id="@+id/fingerprint_illustration"
-                    android:layout_width="196dp"
-                    android:layout_height="196dp" />
-
-                <TextView
-                    android:id="@+id/fingerprint_status_pill"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_status_pill"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="6dp"
-                    android:text="@string/setup_fingerprint_done"
-                    android:textColor="#047857"
-                    android:textSize="12.5sp"
-                    android:fontFamily="google-sans-flex"
-                    android:textFontWeight="600"
-                    android:visibility="gone" />
+                    android:layout_width="176dp"
+                    android:layout_height="176dp"
+                    android:layout_marginTop="12dp" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
+                    android:layout_marginTop="12dp"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingHorizontal="12dp">
+                    android:gravity="center_vertical">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_marginEnd="12dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="8dp"
                         android:src="@drawable/ic_info_outline"
                         android:tint="?android:attr/textColorSecondary"
                         android:contentDescription="@null" />
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/setup_fingerprint_note"
                         style="@style/SetupCardSummary" />
                 </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <!-- Clear non-interactive guide above/at the under-display sensor zone -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:fontFamily="google-sans-flex"
+                    android:textSize="13sp"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:gravity="center"
+                    android:text="@string/setup_fingerprint_sensor_hint" />
+
+                <FrameLayout
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
+                    android:layout_marginBottom="36dp"
+                    android:background="@drawable/bg_udfps_guide">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_fingerprint"
+                        android:tint="@color/lunaris_accent"
+                        android:alpha="0.85"
+                        android:contentDescription="@null" />
+                </FrameLayout>
             </LinearLayout>
         </FrameLayout>
-
-        <org.lineageos.setupwizard.NavigationLayout
-            android:id="@+id/navigation_bar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:showSkipButton="true" />
 
     </LinearLayout>
 </com.google.android.setupdesign.GlifLayout>

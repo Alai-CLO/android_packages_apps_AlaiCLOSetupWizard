@@ -9,26 +9,17 @@ package org.lineageos.setupwizard;
 
 import static com.google.android.setupcompat.util.ResultCodes.RESULT_SKIP;
 
-import android.app.admin.DevicePolicyManager;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
-import com.android.internal.widget.LockPatternUtils;
-import com.google.android.setupcompat.util.WizardManagerHelper;
-
 import org.lineageos.setupwizard.util.SetupWizardUtils;
 
 public class ScreenLockActivity extends BaseSetupWizardActivity {
 
-    private static final String ACTION_SETUP_LOCKSCREEN = "com.android.settings.SETUP_LOCK_SCREEN";
-
-    private TextView mStatusPill;
     private ActivityResultLauncher<Intent> mLockLauncher;
 
     @Override
@@ -37,19 +28,16 @@ public class ScreenLockActivity extends BaseSetupWizardActivity {
         getGlifLayout().setDescriptionText(getString(R.string.setup_screen_lock_summary));
         setNextText(R.string.next);
 
-        mStatusPill = findViewById(R.id.lock_status_pill);
         mLockLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 this::onLockSetupResult);
 
         findViewById(R.id.lock_option_pin).setOnClickListener(
-                v -> launchLockSetup(DevicePolicyManager.PASSWORD_QUALITY_NUMERIC));
+                v -> launchLockEntry(ScreenLockEntryActivity.MODE_PIN));
         findViewById(R.id.lock_option_pattern).setOnClickListener(
-                v -> launchLockSetup(DevicePolicyManager.PASSWORD_QUALITY_SOMETHING));
+                v -> launchLockEntry(ScreenLockEntryActivity.MODE_PATTERN));
         findViewById(R.id.lock_option_password).setOnClickListener(
-                v -> launchLockSetup(DevicePolicyManager.PASSWORD_QUALITY_ALPHANUMERIC));
-        findViewById(R.id.lock_option_more).setOnClickListener(
-                v -> launchLockSetup(-1));
+                v -> launchLockEntry(ScreenLockEntryActivity.MODE_PASSWORD));
 
         refreshLockState();
     }
@@ -69,26 +57,18 @@ public class ScreenLockActivity extends BaseSetupWizardActivity {
     }
 
     private void refreshLockState() {
-        final boolean secured = SetupWizardUtils.isDeviceSecure(this);
-        if (mStatusPill != null) {
-            mStatusPill.setVisibility(secured ? View.VISIBLE : View.GONE);
-        }
-        setNextAllowed(secured);
+        setNextAllowed(SetupWizardUtils.isDeviceSecure(this));
     }
 
-    private void launchLockSetup(int passwordQuality) {
-        final Intent intent = new Intent(ACTION_SETUP_LOCKSCREEN)
-                .putExtra(WizardManagerHelper.EXTRA_IS_SETUP_FLOW, true)
-                .putExtra(WizardManagerHelper.EXTRA_IS_FIRST_RUN, true);
-        if (passwordQuality >= 0) {
-            intent.putExtra(LockPatternUtils.PASSWORD_TYPE_KEY, passwordQuality);
-        }
+    private void launchLockEntry(String mode) {
+        final Intent intent = new Intent(this, ScreenLockEntryActivity.class)
+                .putExtra(ScreenLockEntryActivity.EXTRA_LOCK_MODE, mode);
         mLockLauncher.launch(intent);
     }
 
     private void onLockSetupResult(ActivityResult result) {
         refreshLockState();
-        if (SetupWizardUtils.isDeviceSecure(this)) {
+        if (result.getResultCode() == RESULT_OK || SetupWizardUtils.isDeviceSecure(this)) {
             nextAction(RESULT_OK);
         }
     }

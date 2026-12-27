@@ -60,9 +60,9 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
     private static final List<String> STEP_ORDER = List.of(
             "WelcomeActivity", "LocaleActivity", "SimMissingActivity",
             "NetworkSetupActivity", "DateTimeActivity", "LocationSettingsActivity",
-            "ScreenLockActivity", "FingerprintActivity", "FaceUnlockActivity",
             "NavigationSettingsActivity", "ThemeSettingsActivity", "LiquidGlassActivity",
-            "IconStyleActivity", "PanelStyleActivity");
+            "IconStyleActivity", "PanelStyleActivity",
+            "ScreenLockActivity", "FingerprintActivity", "FaceUnlockActivity");
 
     private NavigationLayout mNavigationBar;
 
@@ -388,7 +388,9 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
             dot.setBackground(g);
             row.addView(dot);
         }
-        parent.addView(row, parent.indexOfChild(navBar));
+        final int navIndex = parent.indexOfChild(navBar);
+        final boolean isTopNav = "top_nav".equals(navBar.getTag());
+        parent.addView(row, isTopNav ? navIndex + 1 : navIndex);
     }
 
     private int dp(int value) {

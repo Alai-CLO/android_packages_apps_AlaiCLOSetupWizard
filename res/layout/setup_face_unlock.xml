@@ -22,7 +22,9 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
+            <!-- Intro state -->
             <LinearLayout
+                android:id="@+id/face_intro_container"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
@@ -34,66 +36,81 @@
                     android:layout_width="196dp"
                     android:layout_height="196dp" />
 
-                <TextView
-                    android:id="@+id/face_status_pill"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_status_pill"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="6dp"
-                    android:text="@string/setup_face_done"
-                    android:textColor="#047857"
-                    android:textSize="12.5sp"
-                    android:fontFamily="google-sans-flex"
-                    android:textFontWeight="600"
-                    android:visibility="gone" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="20dp"
                     android:background="@drawable/bg_warning_card"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
                     android:paddingVertical="14dp"
-                    android:gravity="top">
+                    android:gravity="center_vertical">
 
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:layout_marginTop="2dp"
                         android:layout_marginEnd="12dp"
                         android:src="@drawable/ic_info_outline"
                         android:tint="#B45309"
                         android:contentDescription="@null" />
 
-                    <LinearLayout
+                    <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="google-sans-flex"
-                            android:textFontWeight="600"
-                            android:textSize="13.5sp"
-                            android:textColor="#92400E"
-                            android:text="@string/setup_face_warning_title" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="google-sans-flex"
-                            android:textSize="12.5sp"
-                            android:lineSpacingExtra="2sp"
-                            android:textColor="#78350F"
-                            android:text="@string/setup_face_warning_body" />
-                    </LinearLayout>
+                        android:fontFamily="google-sans-flex"
+                        android:textSize="12.5sp"
+                        android:lineSpacingExtra="2sp"
+                        android:textColor="#78350F"
+                        android:text="@string/setup_face_warning_body" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <!-- Live circular front-camera overlay state -->
+            <LinearLayout
+                android:id="@+id/face_camera_container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="8dp"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="244dp"
+                    android:layout_height="244dp">
+
+                    <View
+                        android:id="@+id/face_scan_ring"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_face_scan_ring" />
+
+                    <FrameLayout
+                        android:id="@+id/face_camera_circle"
+                        android:layout_width="224dp"
+                        android:layout_height="224dp"
+                        android:layout_gravity="center"
+                        android:background="#FF1A1D29">
+
+                        <TextureView
+                            android:id="@+id/face_camera_preview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+                    </FrameLayout>
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/face_prompt_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:fontFamily="google-sans-flex"
+                    android:textFontWeight="500"
+                    android:textSize="16sp"
+                    android:textColor="#FF141824"
+                    android:gravity="center"
+                    android:text="@string/setup_face_prompt" />
             </LinearLayout>
         </FrameLayout>
 
