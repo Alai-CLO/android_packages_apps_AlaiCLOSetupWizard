@@ -14,12 +14,14 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.UserHandle;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -38,6 +40,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.android.internal.widget.LockPatternUtils;
 import com.android.internal.widget.LockPatternView;
 import com.android.internal.widget.LockscreenCredential;
+import com.android.internal.widget.VerifyCredentialResponse;
 import com.google.android.setupcompat.util.WizardManagerHelper;
 
 import java.util.ArrayList;
@@ -45,6 +48,7 @@ import java.util.List;
 
 import org.lineageos.setupwizard.util.SetupWizardUtils;
 import org.lineageos.setupwizard.widget.AuroraView;
+import org.lineageos.setupwizard.widget.GlassCircleDrawable;
 
 public class ScreenLockEntryActivity extends AppCompatActivity {
 
@@ -58,6 +62,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
 
     private static final int MIN_LENGTH = 4;
     private static final int MAX_PIN_LENGTH = 16;
+    private static final int MAX_PASSWORD_LENGTH = 32;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private LockPatternUtils mLockPatternUtils;
@@ -192,7 +197,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 final ImageButton del = new ImageButton(this);
                 del.setImageResource(R.drawable.ic_backspace);
                 del.setColorFilter(0xFF141824);
-                del.setBackgroundResource(R.drawable.bg_pin_key);
+                GlassCircleDrawable.attach(del, keySize / 2);
                 del.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
                 del.setContentDescription(getString(R.string.lock_entry_clear));
                 del.setOnClickListener(v -> {
@@ -211,11 +216,15 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 key.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
                 key.setTypeface(android.graphics.Typeface.create("google-sans-flex",
                         android.graphics.Typeface.NORMAL));
-                key.setBackgroundResource(R.drawable.bg_pin_key);
+                GlassCircleDrawable.attach(key, keySize / 2);
                 key.setStateListAnimator(null);
                 key.setAllCaps(false);
                 key.setOnClickListener(v -> {
-                    if (mSaving || mCurrentPin.length() >= MAX_PIN_LENGTH) return;
+                    if (mSaving) return;
+                    if (mCurrentPin.length() >= MAX_PIN_LENGTH) {
+                        showError(getString(R.string.lock_entry_max_pin));
+                        return;
+                    }
                     mCurrentPin.append(label);
                     renderPinDots();
                     updateHeaderAndButtons();
@@ -306,7 +315,13 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
     }
 
     private void setupPasswordUi() {
+        getWindow().setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                        | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         mPasswordInput = findViewById(R.id.password_input);
+        mPasswordInput.setFilters(new InputFilter[] {
+                new InputFilter.LengthFilter(MAX_PASSWORD_LENGTH)
+        });
         mPasswordInput.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -317,6 +332,9 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 updateHeaderAndButtons();
+                if (s != null && s.length() >= MAX_PASSWORD_LENGTH) {
+                    showError(getString(R.string.lock_entry_max_password));
+                }
             }
         });
         mPasswordInput.setOnEditorActionListener((v, actionId, event) -> {
@@ -327,12 +345,12 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
             return false;
         });
         mPasswordInput.requestFocus();
-        mHandler.postDelayed(() -> {
+        mPasswordInput.postDelayed(() -> {
             final InputMethodManager imm = getSystemService(InputMethodManager.class);
             if (imm != null && mPasswordInput != null) {
                 imm.showSoftInput(mPasswordInput, InputMethodManager.SHOW_IMPLICIT);
             }
-        }, 200);
+        }, 180);
     }
 
     private void onClearPressed() {
@@ -447,8 +465,21 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
             try {
                 newCred = factory.create();
                 noneCred = LockscreenCredential.createNone();
-                saved = mLockPatternUtils.setLockCredential(
-                        newCred, noneCred, UserHandle.myUserId());
+                final int userId = UserHandle.myUserId();
+                saved = mLockPatternUtils.setLockCredential(newCred, noneCred, userId);
+                if (saved) {
+                    try {
+                        final VerifyCredentialResponse resp = mLockPatternUtils.verifyCredential(
+                                newCred, userId, LockPatternUtils.VERIFY_FLAG_REQUEST_GK_PW_HANDLE);
+                        if (resp != null && resp.isMatched()) {
+                            SetupWizardApp.getSettingsBundle().putLong(
+                                    SetupWizardApp.KEY_GK_PW_HANDLE,
+                                    resp.getGatekeeperPasswordHandle());
+                        }
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Unable to capture gatekeeper handle", t);
+                    }
+                }
             } catch (Throwable t) {
                 Log.w(TAG, "Direct setLockCredential failed, falling back to Settings", t);
             } finally {

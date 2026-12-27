@@ -20,15 +20,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
-import android.widget.LinearLayout;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResult;
@@ -44,8 +41,6 @@ import com.google.android.setupdesign.GlifLayout;
 import com.google.android.setupdesign.transition.TransitionHelper;
 import com.google.android.setupdesign.util.ThemeHelper;
 
-import java.util.List;
-
 import org.lineageos.setupwizard.NavigationLayout.NavigationBarListener;
 import org.lineageos.setupwizard.util.SetupWizardUtils;
 import org.lineageos.setupwizard.widget.AuroraView;
@@ -56,13 +51,6 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
 
     public static final String TAG = BaseSetupWizardActivity.class.getSimpleName();
     public static final int DEFAULT_TRANSITION = TransitionHelper.TRANSITION_FADE_THROUGH;
-
-    private static final List<String> STEP_ORDER = List.of(
-            "WelcomeActivity", "LocaleActivity", "SimMissingActivity",
-            "NetworkSetupActivity", "DateTimeActivity", "LocationSettingsActivity",
-            "NavigationSettingsActivity", "ThemeSettingsActivity", "LiquidGlassActivity",
-            "IconStyleActivity", "PanelStyleActivity",
-            "ScreenLockActivity", "FingerprintActivity", "FaceUnlockActivity");
 
     private NavigationLayout mNavigationBar;
 
@@ -352,49 +340,6 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
             icon.setTintList(Utils.getColorAccent(layout.getContext()));
             layout.setIcon(icon);
         }
-        addProgressIndicator();
-    }
-
-    private void addProgressIndicator() {
-        final int index = STEP_ORDER.indexOf(getClass().getSimpleName());
-        if (index < 0) {
-            return;
-        }
-        final View navBar = findViewById(R.id.navigation_bar);
-        if (navBar == null || !(navBar.getParent() instanceof LinearLayout parent)) {
-            return;
-        }
-        final int accent = getColor(R.color.lunaris_accent);
-        final int completed = (accent & 0x00FFFFFF) | 0x73000000;
-        final int idle = 0x2E0F172A;
-
-        final LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER);
-        row.setPadding(0, dp(14), 0, dp(14));
-
-        final int h = dp(6);
-        for (int i = 0; i < STEP_ORDER.size(); i++) {
-            final View dot = new View(this);
-            final LinearLayout.LayoutParams lp =
-                    new LinearLayout.LayoutParams(i == index ? dp(22) : dp(6), h);
-            lp.setMarginStart(dp(2));
-            lp.setMarginEnd(dp(2));
-            dot.setLayoutParams(lp);
-            final GradientDrawable g = new GradientDrawable();
-            g.setShape(GradientDrawable.RECTANGLE);
-            g.setCornerRadius(h / 2f);
-            g.setColor(i == index ? accent : (i < index ? completed : idle));
-            dot.setBackground(g);
-            row.addView(dot);
-        }
-        final int navIndex = parent.indexOfChild(navBar);
-        final boolean isTopNav = "top_nav".equals(navBar.getTag());
-        parent.addView(row, isTopNav ? navIndex + 1 : navIndex);
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     protected GlifLayout getGlifLayout() {

@@ -8,19 +8,40 @@ package org.lineageos.setupwizard;
 import static com.google.android.setupcompat.util.ResultCodes.RESULT_SKIP;
 
 import android.content.Intent;
+import android.hardware.fingerprint.FingerprintEnrollOptions;
+import android.hardware.fingerprint.FingerprintManager;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.UserHandle;
 import android.provider.Settings;
+import android.util.Log;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
+import com.android.internal.widget.LockPatternUtils;
+import com.android.internal.widget.VerifyCredentialResponse;
 import com.google.android.setupcompat.util.WizardManagerHelper;
 
-import org.lineageos.setupwizard.util.Illustrations;
 import org.lineageos.setupwizard.util.SetupWizardUtils;
+import org.lineageos.setupwizard.widget.FingerprintProgressView;
 
 public class FingerprintActivity extends BaseSetupWizardActivity {
+
+    private static final String TAG = "FingerprintActivity";
+
+    private FingerprintProgressView mProgressView;
+    private TextView mSensorHint;
+    private FingerprintManager mFingerprintManager;
+    private LockPatternUtils mLockPatternUtils;
+    private CancellationSignal mCancelSignal;
+    private long mChallenge;
+    private boolean mHasChallenge;
+    private int mMaxSteps = -1;
+    private boolean mCompleted;
+    private boolean mEnrolling;
 
     private ActivityResultLauncher<Intent> mEnrollLauncher;
 
@@ -35,57 +56,215 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
         }
 
         getGlifLayout().setDescriptionText(getString(R.string.setup_fingerprint_summary));
-        Illustrations.play(findViewById(R.id.fingerprint_illustration),
-                R.raw.fingerprint_unlock, true);
+        setNextText(R.string.lock_entry_continue);
+
+        mProgressView = findViewById(R.id.fingerprint_progress_view);
+        mSensorHint = findViewById(R.id.fingerprint_sensor_hint);
+        mFingerprintManager = getSystemService(FingerprintManager.class);
+        mLockPatternUtils = new LockPatternUtils(this);
 
         mEnrollLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 this::onEnrollResult);
 
-        refreshEnrollmentState();
+        // Allow tapping the guide only as fallback if direct in-wizard enrollment isn't active.
+        findViewById(R.id.fingerprint_udfps_guide).setOnClickListener(v -> {
+            if (!mCompleted && !mEnrolling) {
+                launchSystemEnroll();
+            }
+        });
+
+        if (SetupWizardUtils.hasEnrolledFingerprints(this)) {
+            markCompleted(false);
+        } else {
+            setNextAllowed(false);
+            startDirectEnrollmentIfPossible();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        refreshEnrollmentState();
+        if (mProgressView != null && !mCompleted
+                && SetupWizardUtils.hasEnrolledFingerprints(this)) {
+            markCompleted(true);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        cancelDirectEnrollment();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        cancelDirectEnrollment();
         if (mEnrollLauncher != null) {
             mEnrollLauncher.unregister();
         }
     }
 
-    private void refreshEnrollmentState() {
-        final boolean enrolled = SetupWizardUtils.hasEnrolledFingerprints(this);
-        setNextText(enrolled ? R.string.next : R.string.setup_fingerprint_button);
-    }
-
-    private void onEnrollResult(ActivityResult result) {
-        refreshEnrollmentState();
-        if (SetupWizardUtils.hasEnrolledFingerprints(this)) {
-            nextAction(RESULT_OK);
-        }
-    }
-
-    @Override
-    protected void onNextPressed() {
-        if (SetupWizardUtils.hasEnrolledFingerprints(this)) {
-            nextAction(RESULT_OK);
+    private void startDirectEnrollmentIfPossible() {
+        final Bundle bag = SetupWizardApp.getSettingsBundle();
+        if (mFingerprintManager == null || !bag.containsKey(SetupWizardApp.KEY_GK_PW_HANDLE)) {
             return;
         }
+        final long gkPwHandle = bag.getLong(SetupWizardApp.KEY_GK_PW_HANDLE, 0L);
+        if (gkPwHandle == 0L) {
+            return;
+        }
+        final int userId = UserHandle.myUserId();
+        try {
+            mFingerprintManager.generateChallenge(userId, (sensorId, uid, challenge) -> {
+                mChallenge = challenge;
+                mHasChallenge = true;
+                new Thread(() -> {
+                    byte[] hat = null;
+                    try {
+                        final VerifyCredentialResponse resp =
+                                mLockPatternUtils.verifyGatekeeperPasswordHandle(
+                                        gkPwHandle, challenge, userId);
+                        if (resp != null && resp.isMatched()) {
+                            hat = resp.getGatekeeperHAT();
+                        }
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Gatekeeper HAT verification failed", t);
+                    }
+                    final byte[] finalHat = hat;
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed() || mCompleted) return;
+                        if (finalHat == null) {
+                            revokeChallengeIfNeeded();
+                            return;
+                        }
+                        beginEnrollWithToken(finalHat, userId);
+                    });
+                }).start();
+            });
+        } catch (Throwable t) {
+            Log.w(TAG, "Direct fingerprint challenge failed", t);
+        }
+    }
+
+    private void beginEnrollWithToken(byte[] hat, int userId) {
+        mCancelSignal = new CancellationSignal();
+        mEnrolling = true;
+        mMaxSteps = -1;
+        final FingerprintEnrollOptions options = new FingerprintEnrollOptions.Builder()
+                .setEnrollReason(FingerprintEnrollOptions.ENROLL_REASON_SUW)
+                .build();
+        try {
+            mFingerprintManager.enroll(hat, mCancelSignal, userId, mEnrollmentCallback,
+                    FingerprintManager.ENROLL_ENROLL, options);
+        } catch (Throwable t) {
+            Log.w(TAG, "Direct fingerprint enroll failed", t);
+            mEnrolling = false;
+            revokeChallengeIfNeeded();
+        }
+    }
+
+    private final FingerprintManager.EnrollmentCallback mEnrollmentCallback =
+            new FingerprintManager.EnrollmentCallback() {
+                @Override
+                public void onEnrollmentProgress(int remaining) {
+                    runOnUiThread(() -> {
+                        if (mProgressView == null) return;
+                        if (mMaxSteps < 0) {
+                            mMaxSteps = Math.max(1, remaining + 1);
+                        }
+                        final float progress = Math.max(0f,
+                                Math.min(1f, (float) (mMaxSteps - remaining) / mMaxSteps));
+                        mProgressView.setProgress(progress, true);
+                        if (remaining == 0) {
+                            mEnrolling = false;
+                            revokeChallengeIfNeeded();
+                            SetupWizardApp.getSettingsBundle().remove(
+                                    SetupWizardApp.KEY_GK_PW_HANDLE);
+                            markCompleted(true);
+                        }
+                    });
+                }
+
+                @Override
+                public void onEnrollmentHelp(int helpMsgId, CharSequence helpString) {
+                    runOnUiThread(() -> {
+                        if (mSensorHint != null && helpString != null
+                                && helpString.length() > 0 && !mCompleted) {
+                            mSensorHint.setText(helpString);
+                        }
+                    });
+                }
+
+                @Override
+                public void onEnrollmentError(int errMsgId, CharSequence errString) {
+                    runOnUiThread(() -> {
+                        mEnrolling = false;
+                        revokeChallengeIfNeeded();
+                        if (!mCompleted && mSensorHint != null && errString != null
+                                && errString.length() > 0) {
+                            mSensorHint.setText(errString);
+                        }
+                    });
+                }
+            };
+
+    private void markCompleted(boolean animate) {
+        mCompleted = true;
+        if (mProgressView != null) {
+            mProgressView.setProgress(1f, animate);
+        }
+        setNextAllowed(true);
+    }
+
+    private void cancelDirectEnrollment() {
+        if (mCancelSignal != null) {
+            try {
+                mCancelSignal.cancel();
+            } catch (Throwable ignored) {
+            }
+            mCancelSignal = null;
+        }
+        mEnrolling = false;
+        revokeChallengeIfNeeded();
+    }
+
+    private void revokeChallengeIfNeeded() {
+        if (mHasChallenge && mFingerprintManager != null) {
+            try {
+                mFingerprintManager.revokeChallenge(UserHandle.myUserId(), mChallenge);
+            } catch (Throwable ignored) {
+            }
+            mHasChallenge = false;
+        }
+    }
+
+    private void launchSystemEnroll() {
         final Intent intent = new Intent(Settings.ACTION_FINGERPRINT_ENROLL)
                 .putExtra(WizardManagerHelper.EXTRA_IS_SETUP_FLOW, true)
                 .putExtra(WizardManagerHelper.EXTRA_IS_FIRST_RUN, true);
         mEnrollLauncher.launch(intent);
     }
 
+    private void onEnrollResult(ActivityResult result) {
+        if (SetupWizardUtils.hasEnrolledFingerprints(this)) {
+            markCompleted(true);
+        }
+    }
+
+    @Override
+    protected void onNextPressed() {
+        if (mCompleted || SetupWizardUtils.hasEnrolledFingerprints(this)) {
+            cancelDirectEnrollment();
+            nextAction(RESULT_OK);
+        }
+    }
+
     @Override
     protected void onSkipPressed() {
         // Skipping fingerprint still proceeds to Face unlock.
+        cancelDirectEnrollment();
         nextAction(RESULT_SKIP);
     }
 

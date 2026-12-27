@@ -77,8 +77,8 @@
                 android:visibility="gone">
 
                 <FrameLayout
-                    android:layout_width="244dp"
-                    android:layout_height="244dp">
+                    android:layout_width="232dp"
+                    android:layout_height="232dp">
 
                     <View
                         android:id="@+id/face_scan_ring"

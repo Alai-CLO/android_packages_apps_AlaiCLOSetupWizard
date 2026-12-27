@@ -21,7 +21,6 @@
             android:id="@+id/navigation_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:tag="top_nav"
             app:showSkipButton="true" />
 
         <FrameLayout
@@ -37,16 +36,17 @@
                 android:gravity="center_horizontal"
                 android:paddingHorizontal="8dp">
 
-                <com.airbnb.lottie.LottieAnimationView
-                    android:id="@+id/fingerprint_illustration"
-                    android:layout_width="176dp"
-                    android:layout_height="176dp"
-                    android:layout_marginTop="12dp" />
+                <!-- Starts grey and fills smoothly upward in accent blue on each press -->
+                <org.lineageos.setupwizard.widget.FingerprintProgressView
+                    android:id="@+id/fingerprint_progress_view"
+                    android:layout_width="164dp"
+                    android:layout_height="164dp"
+                    android:layout_marginTop="24dp" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="16dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
@@ -70,8 +70,9 @@
                     android:layout_height="0dp"
                     android:layout_weight="1" />
 
-                <!-- Clear non-interactive guide above/at the under-display sensor zone -->
+                <!-- Clear sensor placement guide at the bottom UDFPS zone -->
                 <TextView
+                    android:id="@+id/fingerprint_sensor_hint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
@@ -82,6 +83,7 @@
                     android:text="@string/setup_fingerprint_sensor_hint" />
 
                 <FrameLayout
+                    android:id="@+id/fingerprint_udfps_guide"
                     android:layout_width="68dp"
                     android:layout_height="68dp"
                     android:layout_marginBottom="36dp"

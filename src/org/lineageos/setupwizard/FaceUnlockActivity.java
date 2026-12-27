@@ -8,8 +8,6 @@ package org.lineageos.setupwizard;
 import static com.google.android.setupcompat.util.ResultCodes.RESULT_SKIP;
 
 import android.Manifest;
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Matrix;
@@ -31,7 +29,6 @@ import android.view.Surface;
 import android.view.TextureView;
 import android.view.View;
 import android.view.ViewOutlineProvider;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
@@ -53,10 +50,8 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
 
     private View mIntroContainer;
     private View mCameraContainer;
-    private View mScanRing;
     private TextureView mPreviewView;
     private TextView mPromptText;
-    private ObjectAnimator mRingPulse;
 
     private boolean mPreviewMode;
     private ActivityResultLauncher<Intent> mEnrollLauncher;
@@ -81,7 +76,6 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
         getGlifLayout().setDescriptionText(getString(R.string.setup_face_summary));
         mIntroContainer = findViewById(R.id.face_intro_container);
         mCameraContainer = findViewById(R.id.face_camera_container);
-        mScanRing = findViewById(R.id.face_scan_ring);
         mPreviewView = findViewById(R.id.face_camera_preview);
         mPromptText = findViewById(R.id.face_prompt_text);
 
@@ -142,7 +136,6 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
         if (mPreviewMode) {
             startCameraThread();
             startCameraIfReady();
-            startRingPulse();
         }
         refreshEnrollmentState();
     }
@@ -150,7 +143,6 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        stopRingPulse();
         closeCamera();
         stopCameraThread();
     }
@@ -158,7 +150,6 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        stopRingPulse();
         closeCamera();
         stopCameraThread();
         if (mEnrollLauncher != null) {
@@ -187,31 +178,12 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
         mCameraContainer.setVisibility(View.VISIBLE);
         mPromptText.setText(R.string.setup_face_prompt);
         setNextText(R.string.lock_entry_continue);
-        startRingPulse();
         startCameraThread();
 
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             startCameraIfReady();
         } else {
             mCameraPermLauncher.launch(Manifest.permission.CAMERA);
-        }
-    }
-
-    private void startRingPulse() {
-        if (mScanRing == null) return;
-        if (mRingPulse != null) mRingPulse.cancel();
-        mRingPulse = ObjectAnimator.ofFloat(mScanRing, View.ALPHA, 0.45f, 1.0f);
-        mRingPulse.setDuration(1100);
-        mRingPulse.setRepeatMode(ValueAnimator.REVERSE);
-        mRingPulse.setRepeatCount(ValueAnimator.INFINITE);
-        mRingPulse.setInterpolator(new AccelerateDecelerateInterpolator());
-        mRingPulse.start();
-    }
-
-    private void stopRingPulse() {
-        if (mRingPulse != null) {
-            mRingPulse.cancel();
-            mRingPulse = null;
         }
     }
 
@@ -383,7 +355,6 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
             return;
         }
         // Release camera before launching real system face enrollment.
-        stopRingPulse();
         closeCamera();
         final Intent intent = new Intent(ACTION_FACE_ENROLL)
                 .putExtra(WizardManagerHelper.EXTRA_IS_SETUP_FLOW, true)
@@ -393,7 +364,6 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
 
     @Override
     protected void onSkipPressed() {
-        stopRingPulse();
         closeCamera();
         nextAction(RESULT_SKIP);
     }

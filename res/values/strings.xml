@@ -90,13 +90,15 @@
 
     <string name="lock_entry_pin_title">Set your PIN</string>
     <string name="lock_entry_pin_confirm">Enter your PIN again</string>
-    <string name="lock_entry_pin_hint">At least 4 digits</string>
+    <string name="lock_entry_pin_hint">4 to 16 digits</string>
     <string name="lock_entry_pattern_title">Draw your pattern</string>
     <string name="lock_entry_pattern_confirm">Draw it again to confirm</string>
     <string name="lock_entry_pattern_hint">Connect at least 4 dots</string>
     <string name="lock_entry_password_title">Set your password</string>
     <string name="lock_entry_password_confirm">Enter your password again</string>
-    <string name="lock_entry_password_hint">At least 4 characters</string>
+    <string name="lock_entry_password_hint">4 to 32 characters</string>
+    <string name="lock_entry_max_pin">Maximum 16 digits</string>
+    <string name="lock_entry_max_password">Maximum 32 characters</string>
     <string name="lock_entry_mismatch">Those don\'t match. Try again.</string>
     <string name="lock_entry_too_short">Make it a little longer (4 or more).</string>
     <string name="lock_entry_failed">Couldn\'t save that lock. Try again.</string>
@@ -106,9 +108,8 @@
 
     <string name="setup_fingerprint_title">Fingerprint</string>
     <string name="setup_fingerprint_summary">Unlock with a tap.</string>
-    <string name="setup_fingerprint_button">Add fingerprint</string>
     <string name="setup_fingerprint_note">Kept only on this phone.</string>
-    <string name="setup_fingerprint_sensor_hint">Place your finger on the sensor below when ready</string>
+    <string name="setup_fingerprint_sensor_hint">Touch the sensor below repeatedly to add your print</string>
 
     <string name="setup_face_title">Face unlock</string>
     <string name="setup_face_summary">Unlock just by looking at your phone.</string>
