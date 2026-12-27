@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.UserHandle;
+import android.safetycenter.SafetyCenterManager;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
@@ -477,6 +478,26 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 }
                 saved = mLockPatternUtils.setLockCredential(newCred, noneCred, userId);
                 if (saved) {
+                    try {
+                        mLockPatternUtils.setLockScreenDisabled(false, userId);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Unable to clear lockscreen disabled flag", t);
+                    }
+                    try {
+                        // Notify Settings' SafetyCenter source so Device unlock updates
+                        // immediately instead of staying stuck on "Swipe".
+                        final Intent refresh = new Intent(
+                                SafetyCenterManager.ACTION_REFRESH_SAFETY_SOURCES)
+                                .setPackage("com.android.settings")
+                                .putExtra(SafetyCenterManager.EXTRA_REFRESH_SAFETY_SOURCE_IDS,
+                                        new String[] { "AndroidLockScreen" })
+                                .putExtra(
+                                        SafetyCenterManager.EXTRA_REFRESH_SAFETY_SOURCES_BROADCAST_ID,
+                                        "setupwizard_lock_" + System.currentTimeMillis());
+                        sendBroadcast(refresh);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "Unable to refresh SafetyCenter lock screen source", t);
+                    }
                     try {
                         final VerifyCredentialResponse resp = mLockPatternUtils.verifyCredential(
                                 newCred, userId, LockPatternUtils.VERIFY_FLAG_REQUEST_GK_PW_HANDLE);
