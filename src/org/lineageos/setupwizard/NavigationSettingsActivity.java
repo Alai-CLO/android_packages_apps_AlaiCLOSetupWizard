@@ -14,6 +14,7 @@ import static org.lineageos.setupwizard.SetupWizardApp.NAVIGATION_OPTION_KEY;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.RadioButton;
@@ -71,6 +72,8 @@ public class NavigationSettingsActivity extends BaseSetupWizardActivity {
                 findViewById(R.id.navigation_illustration);
         final RadioGroup radioGroup = findViewById(R.id.navigation_radio_group);
         mHideGesturalHint = findViewById(R.id.hide_navigation_hint);
+        mHideGesturalHint.setChecked(Settings.Secure.getInt(
+                getContentResolver(), Settings.Secure.NAVIGATION_BAR_HINT, 1) == 0);
 
         radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == R.id.radio_gesture) {
@@ -122,6 +125,11 @@ public class NavigationSettingsActivity extends BaseSetupWizardActivity {
     @Override
     protected void onNextPressed() {
         mSetupWizardApp.getSettingsBundle().putString(NAVIGATION_OPTION_KEY, mSelection);
+        if (NAV_BAR_MODE_GESTURAL_OVERLAY.equals(mSelection) && mHideGesturalHint != null) {
+            Settings.Secure.putInt(getContentResolver(),
+                    Settings.Secure.NAVIGATION_BAR_HINT,
+                    mHideGesturalHint.isChecked() ? 0 : 1);
+        }
         super.onNextPressed();
     }
 

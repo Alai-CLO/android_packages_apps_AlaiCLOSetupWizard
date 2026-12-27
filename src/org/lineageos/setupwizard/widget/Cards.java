@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The PenguinOS Project
+ * Copyright (C) 2026 The Lunaris CLO Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -65,6 +65,9 @@ public final class Cards {
         GradientDrawable fill = new GradientDrawable();
         fill.setCornerRadii(radii);
         fill.setColor(context.getColor(R.color.setup_card_background));
+        fill.setStroke(
+                context.getResources().getDimensionPixelSize(R.dimen.setup_card_stroke_width),
+                context.getColor(R.color.setup_card_stroke));
         GradientDrawable mask = new GradientDrawable();
         mask.setCornerRadii(radii);
         mask.setColor(0xFFFFFFFF);

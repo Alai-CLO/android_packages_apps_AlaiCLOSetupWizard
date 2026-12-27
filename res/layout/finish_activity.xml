@@ -2,6 +2,7 @@
 <!--
      SPDX-FileCopyrightText: 2016 The CyanogenMod Project
      SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-FileCopyrightText: The Lunaris CLO Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <android.widget.FrameLayout
@@ -19,7 +20,12 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/sw_page_background"
-        android:visibility="visible"/>
+        android:visibility="visible" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_aurora" />
 
     <LinearLayout
         android:id="@+id/linear_layout"
@@ -28,17 +34,74 @@
         android:orientation="vertical"
         style="@style/SudContentFrame">
 
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/finish_illustration"
-            android:layout_width="match_parent"
-            android:layout_height="0px"
-            android:layout_weight="1"
-            android:padding="@dimen/finish_illustration_padding" />
+        <ImageButton
+            android:id="@+id/finish_back"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="start"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_pill_secondary"
+            android:contentDescription="@string/back"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_back_arrow" />
 
-        <org.lineageos.setupwizard.NavigationLayout
-            android:id="@+id/navigation_bar"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp">
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/finish_illustration"
+                android:layout_width="200dp"
+                android:layout_height="200dp" />
+
+            <TextView
+                android:id="@+id/finish_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="google-sans-flex"
+                android:textFontWeight="500"
+                android:letterSpacing="-0.02"
+                android:gravity="center"
+                android:text="@string/finish_title"
+                android:textColor="?android:textColorPrimary"
+                android:textSize="30sp" />
+
+            <TextView
+                android:id="@+id/finish_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:lineSpacingExtra="3sp"
+                android:maxWidth="290dp"
+                android:text="@string/finish_subtitle"
+                android:textColor="?android:textColorSecondary"
+                android:textSize="15sp" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/enter_button"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="40dp"
+            android:minWidth="260dp"
+            android:paddingHorizontal="36dp"
+            android:background="@drawable/bg_pill_primary"
+            android:fontFamily="google-sans-flex"
+            android:textFontWeight="600"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:letterSpacing="0.01"
+            android:stateListAnimator="@null"
+            android:textColor="@color/pill_primary_text"
+            android:text="@string/finish_button" />
 
     </LinearLayout>
 

@@ -57,7 +57,7 @@
                             android:duplicateParentState="true"
                             android:clickable="false"
                             android:layout_marginStart="16dp"
-                            android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+                            android:theme="@style/Theme.Material3.DynamicColors.Light"
                             style="@style/SetupCardSwitch" />
 
                     </LinearLayout>
@@ -86,7 +86,7 @@
                             android:clickable="false"
                             android:checked="true"
                             android:layout_marginStart="16dp"
-                            android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+                            android:theme="@style/Theme.Material3.DynamicColors.Light"
                             style="@style/SetupCardSwitch" />
                     </LinearLayout>
 

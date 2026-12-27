@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: The PenguinOS Project
+     SPDX-FileCopyrightText: The Lunaris CLO Project
      SPDX-License-Identifier: Apache-2.0
 -->
-
 <com.google.android.setupdesign.GlifLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/setup_wizard_layout"
@@ -25,51 +24,104 @@
             <ScrollView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:fillViewport="true">
+                android:fillViewport="true"
+                android:scrollbars="none">
 
                 <LinearLayout
                     android:orientation="vertical"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="12dp">
 
                     <LinearLayout
-                        android:id="@+id/nos_icons"
-                        android:orientation="horizontal"
+                        android:orientation="vertical"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:clickable="true"
-                        android:gravity="center_vertical"
-                    android:tag="card">
+                        android:tag="cards">
 
-                        <TextView
-                            android:id="@+id/nos_icons_summary"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
+                        <LinearLayout
+                            android:id="@+id/qs_mist_row"
+                            android:orientation="horizontal"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/nos_icons_toggle_label"
-                            style="@style/SetupCardText" />
+                            android:clickable="true"
+                            android:gravity="center_vertical">
 
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/nos_icons_checkbox"
-                            android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:orientation="vertical"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/qs_mist_toggle_title"
+                                    style="@style/SetupCardText" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/qs_mist_toggle_summary"
+                                    style="@style/SetupCardSummary" />
+                            </LinearLayout>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/qs_mist_switch"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:duplicateParentState="true"
+                                android:clickable="false"
+                                android:layout_marginStart="16dp"
+                                android:theme="@style/Theme.Material3.DynamicColors.Light"
+                                style="@style/SetupCardSwitch" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/qs_split_shade_row"
+                            android:orientation="horizontal"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:duplicateParentState="true"
-                            android:clickable="false"
-                            android:layout_marginStart="16dp"
-                            android:theme="@style/Theme.Material3.DynamicColors.DayNight"
-                            style="@style/SetupCardSwitch" />
+                            android:clickable="true"
+                            android:gravity="center_vertical">
 
+                            <LinearLayout
+                                android:orientation="vertical"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/qs_split_shade_toggle_title"
+                                    style="@style/SetupCardText" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/qs_split_shade_toggle_summary"
+                                    style="@style/SetupCardSummary" />
+                            </LinearLayout>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/qs_split_shade_switch"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:duplicateParentState="true"
+                                android:clickable="false"
+                                android:layout_marginStart="16dp"
+                                android:theme="@style/Theme.Material3.DynamicColors.Light"
+                                style="@style/SetupCardSwitch" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="@dimen/content_margin_left"
-                        android:paddingRight="@dimen/content_margin_right"
-                        android:paddingTop="@dimen/customisation_section_spacing"
+                        android:layout_marginTop="@dimen/customisation_section_spacing"
                         android:text="@string/qs_style_label"
-                        android:textColor="?android:attr/colorAccent"
-                        style="@style/SudItemTitle" />
+                        style="@style/SetupSectionHeader" />
 
                     <RadioGroup
                         android:id="@+id/qs_style_radio_group"
@@ -78,61 +130,14 @@
                         android:tag="cards">
 
                         <RadioButton
-                            android:id="@+id/radio_qs_style_penguin"
-                            android:text="@string/qs_style_penguin"
+                            android:id="@+id/radio_qs_style_card"
+                            android:text="@string/qs_style_card"
+                            android:checked="true"
                             style="@style/SudRadioButton" />
 
                         <RadioButton
-                            android:id="@+id/radio_qs_style_myui"
-                            android:text="@string/qs_style_myui"
-                            style="@style/SudRadioButton" />
-
-                        <RadioButton
-                            android:id="@+id/radio_qs_style_harmony"
-                            android:text="@string/qs_style_harmony"
-                            style="@style/SudRadioButton" />
-
-                        <RadioButton
-                            android:id="@+id/radio_qs_style_stock"
-                            android:text="@string/qs_style_stock"
-                            style="@style/SudRadioButton" />
-
-                        <RadioButton
-                            android:id="@+id/radio_qs_style_coloros"
-                            android:text="@string/qs_style_coloros"
-                            style="@style/SudRadioButton" />
-
-                        <RadioButton
-                            android:id="@+id/radio_qs_style_default"
-                            android:text="@string/qs_style_default"
-                            style="@style/SudRadioButton" />
-
-                    </RadioGroup>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingLeft="@dimen/content_margin_left"
-                        android:paddingRight="@dimen/content_margin_right"
-                        android:paddingTop="@dimen/customisation_section_spacing"
-                        android:text="@string/qs_layout_label"
-                        android:textColor="?android:attr/colorAccent"
-                        style="@style/SudItemTitle" />
-
-                    <RadioGroup
-                        android:id="@+id/qs_layout_radio_group"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:tag="cards">
-
-                        <RadioButton
-                            android:id="@+id/radio_qs_layout_combined"
-                            android:text="@string/qs_layout_combined"
-                            style="@style/SudRadioButton" />
-
-                        <RadioButton
-                            android:id="@+id/radio_qs_layout_split"
-                            android:text="@string/qs_layout_split"
+                            android:id="@+id/radio_qs_style_classic"
+                            android:text="@string/qs_style_classic"
                             style="@style/SudRadioButton" />
 
                     </RadioGroup>

@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: The PenguinOS Project
+     SPDX-FileCopyrightText: The Lunaris CLO Project
      SPDX-License-Identifier: Apache-2.0
 -->
-
 <com.google.android.setupdesign.GlifLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/setup_wizard_layout"
@@ -26,63 +25,20 @@
             <ScrollView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:fillViewport="true">
+                android:fillViewport="true"
+                android:scrollbars="none">
 
                 <LinearLayout
                     android:orientation="vertical"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="12dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="@dimen/content_margin_left"
-                        android:paddingRight="@dimen/content_margin_right"
-                        android:text="@string/volume_panel_style_label"
-                        android:textColor="?android:attr/colorAccent"
-                        style="@style/SudItemTitle" />
-
-                    <RadioGroup
-                        android:id="@+id/volume_panel_style_radio_group"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:tag="cards">
-
-                        <RadioButton
-                            android:id="@+id/radio_volume_panel_default"
-                            android:text="@string/volume_panel_style_default"
-                            style="@style/SudRadioButton" />
-
-                        <RadioButton
-                            android:id="@+id/radio_volume_panel_expandable"
-                            android:text="@string/volume_panel_style_expandable"
-                            style="@style/SudRadioButton" />
-
-                        <RadioButton
-                            android:id="@+id/radio_volume_panel_oneui"
-                            android:text="@string/volume_panel_style_oneui"
-                            style="@style/SudRadioButton" />
-                        <RadioButton
-                            android:id="@+id/radio_volume_panel_myui"
-                            android:text="@string/volume_panel_style_myui"
-                            style="@style/SudRadioButton" />
-
-                        <RadioButton
-                            android:id="@+id/radio_volume_panel_coloros"
-                            android:text="@string/volume_panel_style_coloros"
-                            style="@style/SudRadioButton" />
-
-                    </RadioGroup>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingLeft="@dimen/content_margin_left"
-                        android:paddingRight="@dimen/content_margin_right"
-                        android:paddingTop="@dimen/customisation_section_spacing"
                         android:text="@string/power_menu_style_label"
-                        android:textColor="?android:attr/colorAccent"
-                        style="@style/SudItemTitle" />
+                        style="@style/SetupSectionHeader" />
 
                     <RadioGroup
                         android:id="@+id/power_menu_style_radio_group"
@@ -91,16 +47,68 @@
                         android:tag="cards">
 
                         <RadioButton
-                            android:id="@+id/radio_power_menu_penguin"
-                            android:text="@string/power_menu_style_penguin"
+                            android:id="@+id/radio_power_menu_legacy"
+                            android:text="@string/power_menu_style_legacy"
                             style="@style/SudRadioButton" />
 
                         <RadioButton
-                            android:id="@+id/radio_power_menu_ios"
-                            android:text="@string/power_menu_style_ios"
+                            android:id="@+id/radio_power_menu_grid"
+                            android:text="@string/power_menu_style_grid"
+                            android:checked="true"
+                            style="@style/SudRadioButton" />
+
+                        <RadioButton
+                            android:id="@+id/radio_power_menu_slider"
+                            android:text="@string/power_menu_style_slider"
                             style="@style/SudRadioButton" />
 
                     </RadioGroup>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/customisation_section_spacing"
+                        android:text="@string/volume_panel_section_label"
+                        style="@style/SetupSectionHeader" />
+
+                    <LinearLayout
+                        android:id="@+id/volume_panel_left_row"
+                        android:orientation="horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:gravity="center_vertical"
+                        android:tag="card">
+
+                        <LinearLayout
+                            android:orientation="vertical"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/volume_panel_left_title"
+                                style="@style/SetupCardText" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/volume_panel_left_summary"
+                                style="@style/SetupCardSummary" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/volume_panel_left_switch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:duplicateParentState="true"
+                            android:clickable="false"
+                            android:layout_marginStart="16dp"
+                            android:theme="@style/Theme.Material3.DynamicColors.Light"
+                            style="@style/SetupCardSwitch" />
+                    </LinearLayout>
 
                 </LinearLayout>
             </ScrollView>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: The PenguinOS Project
+     SPDX-FileCopyrightText: The Lunaris CLO Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <integer name="sw_page_duration">380</integer>
+    <integer name="sw_page_duration">420</integer>
 </resources>

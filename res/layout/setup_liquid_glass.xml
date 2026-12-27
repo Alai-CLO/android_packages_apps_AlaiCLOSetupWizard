@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     Copyright (C) 2026 The PenguinOS Project
+     SPDX-FileCopyrightText: The Lunaris CLO Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <com.google.android.setupdesign.GlifLayout
@@ -24,12 +24,14 @@
             <ScrollView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:fillViewport="true">
+                android:fillViewport="true"
+                android:scrollbars="none">
 
                 <LinearLayout
                     android:orientation="vertical"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="12dp">
 
                     <LinearLayout
                         android:id="@+id/liquid_glass"
@@ -66,7 +68,7 @@
                             android:layout_marginStart="16dp"
                             android:duplicateParentState="true"
                             android:clickable="false"
-                            android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+                            android:theme="@style/Theme.Material3.DynamicColors.Light"
                             style="@style/SetupCardSwitch" />
                     </LinearLayout>
 
@@ -75,16 +77,47 @@
                         android:orientation="vertical"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:tag="cards">
+                        android:layout_marginTop="@dimen/customisation_section_spacing">
+
+                        <TextView
+                            android:id="@+id/glass_preset_header"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/glass_preset_section_label"
+                            style="@style/SetupSectionHeader" />
+
+                        <RadioGroup
+                            android:id="@+id/glass_preset_radio_group"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:tag="cards">
+
+                            <RadioButton
+                                android:id="@+id/radio_glass_realistic"
+                                android:text="@string/glass_preset_realistic_title"
+                                style="@style/SudRadioButton" />
+
+                            <RadioButton
+                                android:id="@+id/radio_glass_natural"
+                                android:text="@string/glass_preset_natural_title"
+                                android:checked="true"
+                                style="@style/SudRadioButton" />
+
+                            <RadioButton
+                                android:id="@+id/radio_glass_soft"
+                                android:text="@string/glass_preset_soft_title"
+                                style="@style/SudRadioButton" />
+                        </RadioGroup>
 
                         <LinearLayout
-                            android:id="@+id/separate_qs"
+                            android:id="@+id/surface_blur"
                             android:orientation="horizontal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
                             android:gravity="center_vertical"
-                            android:clickable="true">
+                            android:clickable="true"
+                            android:tag="card">
 
                             <LinearLayout
                                 android:orientation="vertical"
@@ -95,63 +128,25 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/liquid_glass_separate_qs_title"
+                                    android:text="@string/glass_surface_blur_title"
                                     style="@style/SetupCardText" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/liquid_glass_separate_qs_summary"
+                                    android:text="@string/glass_surface_blur_summary"
                                     style="@style/SetupCardSummary" />
                             </LinearLayout>
 
                             <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/separate_qs_switch"
+                                android:id="@+id/surface_blur_switch"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="16dp"
                                 android:duplicateParentState="true"
                                 android:clickable="false"
                                 android:checked="true"
-                                android:theme="@style/Theme.Material3.DynamicColors.DayNight"
-                                style="@style/SetupCardSwitch" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/cos_experience"
-                            android:orientation="horizontal"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:clickable="true">
-
-                            <LinearLayout
-                                android:orientation="vertical"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/liquid_glass_cos_title"
-                                    style="@style/SetupCardText" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/liquid_glass_cos_summary"
-                                    style="@style/SetupCardSummary" />
-                            </LinearLayout>
-
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/cos_experience_switch"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="16dp"
-                                android:duplicateParentState="true"
-                                android:clickable="false"
-                                android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+                                android:theme="@style/Theme.Material3.DynamicColors.Light"
                                 style="@style/SetupCardSwitch" />
                         </LinearLayout>
 
@@ -159,12 +154,14 @@
                             android:orientation="horizontal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:paddingHorizontal="8dp"
                             android:gravity="center_vertical">
 
                             <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:layout_marginEnd="16dp"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_marginEnd="12dp"
                                 android:src="@drawable/ic_info_outline"
                                 android:tint="?android:attr/textColorSecondary" />
 

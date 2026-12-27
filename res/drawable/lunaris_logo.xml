@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The Lunaris CLO Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- Thin orbital ring -->
+    <path
+        android:pathData="M 50,8 A 42,42 0 1,1 49.99,8 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#401A1D29" />
+    <!-- Solid crescent moon -->
+    <path
+        android:fillColor="#FF1A1D29"
+        android:pathData="M 45.06,23.9 A 26.56,26.56 0 1,0 73.93,61.34 A 23.7,23.7 0 0,1 45.06,23.9 Z" />
+    <!-- Solid 4-point star -->
+    <path
+        android:fillColor="#FF1A1D29"
+        android:pathData="M 64.18,33.03 Q 64.18,38.24 69.27,38.24 Q 64.18,38.24 64.18,43.45 Q 64.18,38.24 59.09,38.24 Q 64.18,38.24 64.18,33.03 Z" />
+</vector>

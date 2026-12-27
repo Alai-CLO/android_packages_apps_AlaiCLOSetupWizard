@@ -67,7 +67,7 @@
                         android:text="@string/hide_gesture_hint"
                         android:layout_marginTop="12dp"
                         android:tag="card"
-                        android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+                        android:theme="@style/Theme.Material3.DynamicColors.Light"
                         style="@style/SetupCardSwitchRow" />
                 </LinearLayout>
             </ScrollView>

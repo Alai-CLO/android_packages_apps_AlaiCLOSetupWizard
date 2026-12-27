@@ -2,12 +2,13 @@
 <!--
      SPDX-FileCopyrightText: 2013-2015 The CyanogenMod Project
      SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-FileCopyrightText: The Lunaris CLO Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="app_name">PenguinOS Setup</string>
-    <string name="os_name" translatable="false">PenguinOS</string>
-    <string name="welcome_codename" translatable="false">Celerity</string>
+    <string name="app_name">Alai Setup</string>
+    <string name="os_name" translatable="false">Alai CLO</string>
+    <string name="welcome_codename" translatable="false">1.1</string>
 
     <string name="lineage_wizard_script_uri" translatable="false">android.resource://org.lineageos.setupwizard/raw/lineage_wizard_script</string>
     <string name="lineage_wizard_script_user_uri" translatable="false">android.resource://org.lineageos.setupwizard/raw/lineage_wizard_script_user</string>
@@ -16,17 +17,23 @@
     <string name="activity_label_empty" />
 
     <string name="next">Next</string>
+    <string name="back">Back</string>
     <string name="skip">Skip</string>
-    <string name="start">Start</string>
+    <string name="start">Get started</string>
     <string name="done">Done</string>
     <string name="ok">OK</string>
     <string name="loading">Just a sec\u2026</string>
 
     <!-- Welcome page -->
-    <string name="setup_welcome_message">Welcome to <xliff:g id="name" example="LineageOS">%1$s</xliff:g></string>
+    <string name="setup_welcome_message">Welcome to <xliff:g id="name" example="Alai CLO">%1$s</xliff:g></string>
     <string name="setup_managed_profile_welcome_message">Set up your work profile</string>
-    <string name="emergency_call">Emergency call</string>
-    <string name="accessibility_settings">Accessibility settings</string>
+    <string name="emergency_call">Emergency</string>
+    <string name="accessibility_settings">Accessibility</string>
+
+    <!-- Finish page -->
+    <string name="finish_title">You\'re all set</string>
+    <string name="finish_subtitle">Enjoy Alai CLO. Personalize every detail anytime in Singularity.</string>
+    <string name="finish_button">Enter Alai CLO</string>
 
     <!-- Locale page -->
     <string name="setup_locale">Language</string>
@@ -45,7 +52,7 @@
 
     <!-- Restore backup page -->
     <string name="intro_restore_title">Restore apps and data</string>
-    <string name="intro_restore_subtitle">If you have a Seedvault backup from <xliff:g id="name" example="LineageOS">%s</xliff:g> or any other OS, you can restore it here.</string>
+    <string name="intro_restore_subtitle">If you have a Seedvault backup from <xliff:g id="name" example="Alai CLO">%s</xliff:g> or any other OS, you can restore it here.</string>
     <string name="intro_restore_button">Restore from backup</string>
 
     <!-- Location page -->
@@ -54,76 +61,71 @@
     <string name="location_agps_access_summary">When location is on, <b>download satellite assistance data from the internet</b>, which can greatly improve the GPS startup performance.</string>
 
     <!-- Recovery update page -->
-    <string name="update_recovery_title">Update Lineage Recovery</string>
-    <string name="update_recovery_description">Updates Lineage Recovery on first boot subsequent to every update.</string>
+    <string name="update_recovery_title">Update Recovery</string>
+    <string name="update_recovery_description">Updates system recovery on first boot subsequent to every update.</string>
     <string name="update_recovery_warning">Recovery will be updated as soon as you finish the setup. If you wish to keep it intact, disable this feature.</string>
-    <string name="update_recovery_setting">Update Lineage Recovery alongside the OS</string>
+    <string name="update_recovery_setting">Update recovery alongside the OS</string>
     <string name="update_recovery_full_description"><xliff:g id="recovery_update_description">%1$s</xliff:g>\n<xliff:g id="recovery_update_warning">%2$s</xliff:g></string>
 
-    <!-- LineageOS features page -->
-    <string name="setup_services">LineageOS features</string>
-    <string name="services_pp_explanation">These services work for you to extend the capabilities of your device. Data will be used in accordance with <xliff:g id="name" example="LineageOS">%1$s</xliff:g>\'s privacy policy.</string>
-    <string name="services_find_privacy_policy">You can read the privacy policy on another device by visiting <xliff:g id="uri" example="https://lineageos.org/legal">%1$s</xliff:g></string>
-    <string name="services_privacy_policy_uri" translatable="false">https://lineageos.org/legal</string>
-    <string name="services_help_improve_cm">Help improve <xliff:g id="name" example="LineageOS">%s</xliff:g></string>
-    <string name="services_metrics_label"><xliff:g id="name" example="Help improve LineageOS">%1$s</xliff:g> by automatically sending diagnostic and usage data to <xliff:g id="name" example="LineageOS">%2$s</xliff:g>. This information can’t be used to identify you and lends a hand to teams working on things like battery life, app performance, and new <xliff:g id="name" example="LineageOS">%3$s</xliff:g> features.</string>
+    <!-- Features page -->
+    <string name="setup_services">Alai features</string>
+    <string name="services_pp_explanation">These services work for you to extend the capabilities of your device. Data will be used in accordance with <xliff:g id="name" example="Alai CLO">%1$s</xliff:g>\'s privacy policy.</string>
+    <string name="services_find_privacy_policy">You can read the privacy policy on another device by visiting <xliff:g id="uri" example="https://github.com/Alai-CLO">%1$s</xliff:g></string>
+    <string name="services_privacy_policy_uri" translatable="false">https://github.com/Alai-CLO</string>
+    <string name="services_help_improve_cm">Help improve <xliff:g id="name" example="Alai CLO">%s</xliff:g></string>
+    <string name="services_metrics_label"><xliff:g id="name" example="Help improve Alai CLO">%1$s</xliff:g> by automatically sending diagnostic and usage data to <xliff:g id="name" example="Alai CLO">%2$s</xliff:g>. This information can’t be used to identify you and helps improve battery life, app performance, and new <xliff:g id="name" example="Alai CLO">%3$s</xliff:g> features.</string>
     <string name="services_os_nav_keys_label"><b>Use on screen navigation keys</b> instead of hardware keys.</string>
     <string name="services_full_description"><xliff:g id="pp_explanation">%1$s</xliff:g>\n<xliff:g id="pp_find">%2$s</xliff:g></string>
 
     <!-- Navigation page -->
     <string name="setup_navigation">Navigation</string>
-    <string name="navigation_summary">Choose preferred navigation method</string>
+    <string name="navigation_summary">Choose how you prefer to move around your device</string>
     <string name="gesture_navigation">Gesture navigation</string>
     <string name="navbar_navigation">3-button navigation</string>
-    <string name="hide_gesture_hint">Hide gestural navigation hint</string>
+    <string name="hide_gesture_hint">Hide navigation pill</string>
 
     <!-- Theme page -->
-    <string name="setup_theme">Theme</string>
-    <string name="theme_summary">Dark theme uses a black background to help keep battery alive longer on some screens</string>
+    <string name="setup_theme">Appearance</string>
+    <string name="theme_summary">Dark theme uses a deep obsidian surface that is easier on the eyes and saves battery on OLED displays</string>
     <string name="dark">Dark</string>
     <string name="light">Light</string>
 
-    <string name="setup_nos_icons">PenguinOS customisations</string>
-    <string name="nos_icons_description">Make PenguinOS look the way you want. You can change all of this later in Settings.</string>
-    <string name="nos_icons_toggle_label">Enable Nothing OS icons</string>
-    <string name="qs_style_label">Quick Settings style</string>
-    <string name="qs_style_penguin">Penguin</string>
-    <string name="qs_style_default">Default</string>
-    <string name="qs_style_harmony">HarmonyOS</string>
-    <string name="qs_style_myui">MyUI</string>
-    <string name="qs_style_stock">Stock Android</string>
-    <string name="qs_style_coloros" translatable="false">ColorOS</string>
-    <string name="qs_layout_label">Quick Settings layout</string>
-    <string name="qs_layout_combined">Combined</string>
-    <string name="qs_layout_split">Split</string>
-    <string name="setup_panel_styles">Panels</string>
-    <string name="panel_styles_description">Pick how the volume panel and power menu look. You can change all of this later in Settings.</string>
-    <string name="volume_panel_style_label">Volume panel style</string>
-    <string name="volume_panel_style_default">Default</string>
-    <string name="volume_panel_style_expandable">Expandable</string>
-    <string name="volume_panel_style_oneui">One UI</string>
-    <string name="volume_panel_style_myui">MyUI</string>
-    <string name="volume_panel_style_coloros" translatable="false">ColorOS</string>
-    <string name="power_menu_style_label">Power menu style</string>
-    <string name="power_menu_style_penguin">Penguin</string>
-    <string name="power_menu_style_ios">iOS</string>
+    <!-- Glass & Blur page -->
+    <string name="liquid_glass_title">Glass &amp; blur</string>
+    <string name="liquid_glass_description">A translucent, light-bending finish for Quick Settings, notifications, and system surfaces.</string>
+    <string name="liquid_glass_summary">Enable glass rim and live blur effects across the system</string>
+    <string name="glass_preset_section_label">Glass style</string>
+    <string name="glass_preset_realistic_title">Realistic</string>
+    <string name="glass_preset_realistic_summary">Crisp refraction and bright liquid-glass edges</string>
+    <string name="glass_preset_natural_title">Natural</string>
+    <string name="glass_preset_natural_summary">Balanced frosted translucency with soft highlights</string>
+    <string name="glass_preset_soft_title">Soft</string>
+    <string name="glass_preset_soft_summary">Gentle ambient blur with a subtle classic rim</string>
+    <string name="glass_surface_blur_title">System surface blur</string>
+    <string name="glass_surface_blur_summary">Apply blur behind dialogs, toasts, and power menu</string>
+    <string name="liquid_glass_laboratory_note">You can change Glass &amp; blur anytime in Singularity \u2192 Themes.</string>
 
-    <!-- What's new page -->
-    <string name="whats_new_server_url" translatable="false">https://raw.githubusercontent.com/Project-PenguinOS/OTA/main/whatsnew/{device}.json</string>
-    <string name="whats_new_title">What\'s new</string>
-    <string name="whats_new_hello_subtitle">A few things changed in this update. Take a look before you dive in.</string>
-    <string name="whats_new_build_subtitle"><xliff:g id="codename" example="Celerity">%1$s</xliff:g> \u2022 Build <xliff:g id="build" example="20260902">%2$s</xliff:g></string>
-    <string name="whats_new_unavailable">Release highlights aren\'t available right now. Connect to the internet to see what changed.</string>
-    <string name="whats_new_hello_button">See what\'s new</string>
-    <string name="whats_new_enter_button">Get started with <xliff:g id="name" example="PenguinOS">%1$s</xliff:g></string>
+    <!-- Quick Settings & Shade page -->
+    <string name="setup_nos_icons">Quick Settings</string>
+    <string name="nos_icons_description">Tailor your Quick Settings shade and layout. You can tweak everything later in Singularity.</string>
+    <string name="qs_mist_toggle_title">Modular Quick Settings</string>
+    <string name="qs_mist_toggle_summary">Modern modular QS panel with translucent glass cards</string>
+    <string name="qs_split_shade_toggle_title">Split notification shade</string>
+    <string name="qs_split_shade_toggle_summary">Swipe left for notifications, right for Quick Settings</string>
+    <string name="qs_style_label">Quick Settings panel style</string>
+    <string name="qs_style_card">Card</string>
+    <string name="qs_style_classic">Classic</string>
+
+    <!-- Panels & Controls page -->
+    <string name="setup_panel_styles">Panels &amp; controls</string>
+    <string name="panel_styles_description">Pick how your power menu and volume panel behave. You can customize more later in Singularity.</string>
+    <string name="power_menu_style_label">Power menu style</string>
+    <string name="power_menu_style_legacy">Legacy</string>
+    <string name="power_menu_style_grid">Grid</string>
+    <string name="power_menu_style_slider">Slider</string>
+    <string name="volume_panel_section_label">Volume panel</string>
+    <string name="volume_panel_left_title">Show volume panel on left</string>
+    <string name="volume_panel_left_summary">Display the volume slider on the left edge of the screen</string>
 
     <string name="restore_device_transfer_unsupported">Copying from another phone isn\'t available here yet. Choose \"Can\'t use other device?\" to restore from your Google backup.</string>
-    <string name="liquid_glass_title">Liquid Glass</string>
-    <string name="liquid_glass_description">A translucent, light-bending look for Quick Settings, notifications and the home screen.</string>
-    <string name="liquid_glass_summary">Use glass surfaces across the system</string>
-    <string name="liquid_glass_separate_qs_title">Penguin QS in separate mode</string>
-    <string name="liquid_glass_separate_qs_summary">Liquid Glass is designed for Penguin QS opened as its own panel</string>
-    <string name="liquid_glass_cos_title">COS experience</string>
-    <string name="liquid_glass_cos_summary">ColorOS motion and looks across the system. Best used with ColorOS Quick Settings</string>
-    <string name="liquid_glass_laboratory_note">You can turn Liquid Glass off anytime in Penguin Laboratory.</string>
 </resources>

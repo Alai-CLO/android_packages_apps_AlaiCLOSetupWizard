@@ -15,6 +15,8 @@ import android.os.SystemProperties;
 import android.provider.Settings;
 import android.util.Log;
 
+import androidx.appcompat.app.AppCompatDelegate;
+
 import org.lineageos.setupwizard.util.SetupWizardUtils;
 
 public class SetupWizardApp extends Application {
@@ -65,6 +67,7 @@ public class SetupWizardApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
         if (LOGV) {
             Log.v(TAG, "onCreate()");
         }

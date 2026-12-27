@@ -18,7 +18,6 @@ import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -60,7 +59,8 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
     private static final List<String> STEP_ORDER = List.of(
             "WelcomeActivity", "LocaleActivity", "SimMissingActivity",
             "NetworkSetupActivity", "DateTimeActivity", "LocationSettingsActivity",
-            "NavigationSettingsActivity", "ThemeSettingsActivity", "IconStyleActivity");
+            "NavigationSettingsActivity", "ThemeSettingsActivity", "LiquidGlassActivity",
+            "IconStyleActivity", "PanelStyleActivity");
 
     private NavigationLayout mNavigationBar;
 
@@ -229,6 +229,10 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
         onSkipPressed();
     }
 
+    public void onNavigateBack() {
+        getOnBackPressedDispatcher().onBackPressed();
+    }
+
     protected final void onSetupStart() {
         if (SetupWizardUtils.isOwner()) {
             tryEnablingWifi();
@@ -350,28 +354,27 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
         if (navBar == null || !(navBar.getParent() instanceof LinearLayout parent)) {
             return;
         }
-        final boolean night = (getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        final int accent = getColor(R.color.lineage_accent);
-        final int idle = night ? 0x59FFFFFF : 0x40000000;
+        final int accent = getColor(R.color.lunaris_accent);
+        final int completed = (accent & 0x00FFFFFF) | 0x73000000;
+        final int idle = 0x2E0F172A;
 
         final LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
-        row.setPadding(0, dp(16), 0, dp(16));
+        row.setPadding(0, dp(14), 0, dp(14));
 
-        final int h = dp(7);
+        final int h = dp(6);
         for (int i = 0; i < STEP_ORDER.size(); i++) {
             final View dot = new View(this);
             final LinearLayout.LayoutParams lp =
-                    new LinearLayout.LayoutParams(i == index ? dp(20) : dp(7), h);
+                    new LinearLayout.LayoutParams(i == index ? dp(22) : dp(6), h);
             lp.setMarginStart(dp(2));
             lp.setMarginEnd(dp(2));
             dot.setLayoutParams(lp);
             final GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.RECTANGLE);
             g.setCornerRadius(h / 2f);
-            g.setColor(i == index ? accent : idle);
+            g.setColor(i == index ? accent : (i < index ? completed : idle));
             dot.setBackground(g);
             row.addView(dot);
         }
@@ -399,11 +402,15 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
     }
 
     protected void applyForwardTransition() {
-        overridePendingTransition(R.anim.sw_open_enter, R.anim.sw_open_exit);
+        overrideActivityTransition(OVERRIDE_TRANSITION_OPEN,
+                R.anim.sw_open_enter, R.anim.sw_open_exit);
+        overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE,
+                R.anim.sw_close_enter, R.anim.sw_close_exit);
     }
 
     protected void applyBackwardTransition() {
-        overridePendingTransition(R.anim.sw_close_enter, R.anim.sw_close_exit);
+        overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE,
+                R.anim.sw_close_enter, R.anim.sw_close_exit);
     }
 
     protected final class StartDecoratedActivityForResult

@@ -25,5 +25,6 @@
 
     <declare-styleable name="NavigationLayout">
         <attr name="showSkipButton" format="boolean" />
+        <attr name="showBackButton" format="boolean" />
     </declare-styleable>
 </resources>

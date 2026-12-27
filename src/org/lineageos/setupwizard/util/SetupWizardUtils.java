@@ -65,8 +65,6 @@ public class SetupWizardUtils {
     private static final String CONFIG_HIDE_RECOVERY_UPDATE = "config_hideRecoveryUpdate";
     private static final String PROP_BUILD_DATE = "ro.build.date.utc";
 
-    private static final String KEY_LAST_BUILD_FINGERPRINT = "last_build_fingerprint";
-
     private static final String PREFS_NAME = "SetupWizardPrefs";
 
     private SetupWizardUtils() {
@@ -193,8 +191,6 @@ public class SetupWizardUtils {
             Settings.Secure.putInt(contentResolver,
                     Settings.Secure.TV_USER_SETUP_COMPLETE, 1);
         }
-
-        recordCurrentBuild(context);
 
         handleEnableMetrics(context);
         handleRecoveryUpdate();
@@ -330,45 +326,6 @@ public class SetupWizardUtils {
 
     public static long getBuildDateTimestamp() {
         return SystemProperties.getLong(PROP_BUILD_DATE, 0);
-    }
-
-    public static String getLastBuildFingerprint(Context context) {
-        return getPrefs(context).getString(KEY_LAST_BUILD_FINGERPRINT, "");
-    }
-
-    public static void recordCurrentBuild(Context context) {
-        getPrefs(context).edit()
-                .putString(KEY_LAST_BUILD_FINGERPRINT, Build.FINGERPRINT)
-                .apply();
-    }
-
-    public static boolean shouldShowWhatsNew(Context context) {
-        if (!isOwner() || isManagedProfile(context)) {
-            return false;
-        }
-        final boolean setupComplete = Settings.Secure.getInt(context.getContentResolver(),
-                Settings.Secure.USER_SETUP_COMPLETE, 0) != 0;
-        if (!setupComplete) {
-            return false;
-        }
-        return baselineIndicatesUpdate(context);
-    }
-
-    public static boolean shouldShowWhatsNewLocked(Context context) {
-        if (!isOwner() || isManagedProfile(context)) {
-            return false;
-        }
-        final String last = getLastBuildFingerprint(context);
-        return !TextUtils.isEmpty(last) && !last.equals(Build.FINGERPRINT);
-    }
-
-    private static boolean baselineIndicatesUpdate(Context context) {
-        final String last = getLastBuildFingerprint(context);
-
-        if (TextUtils.isEmpty(last)) {
-            return true;
-        }
-        return !last.equals(Build.FINGERPRINT);
     }
 
     public static boolean simMissing(Context context) {

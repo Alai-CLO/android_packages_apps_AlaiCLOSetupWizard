@@ -1,5 +1,6 @@
 /*
  * SPDX-FileCopyrightText: The LineageOS Project
+ * SPDX-FileCopyrightText: The Lunaris CLO Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -14,6 +15,7 @@ import android.graphics.drawable.RippleDrawable;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.RelativeLayout;
 
 import com.google.android.setupcompat.template.FooterButtonStyleUtils;
@@ -21,36 +23,50 @@ import com.google.android.setupcompat.template.FooterButtonStyleUtils;
 public class NavigationLayout extends RelativeLayout {
     /*
      * An interface to listen to events of the navigation bar,
-     * namely when the user clicks on the back or next button.
+     * namely when the user clicks on the back, skip, or next button.
      */
     public interface NavigationBarListener {
         void onNavigateNext();
 
         void onSkip();
+
+        default void onNavigateBack() {}
     }
 
     private final Button mNextButton;
     private final Button mSkipButton;
+    private final ImageButton mBackButton;
 
     public NavigationLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
         View.inflate(context, R.layout.navigation_layout, this);
         mNextButton = findViewById(R.id.navbar_next);
         mSkipButton = findViewById(R.id.navbar_skip);
+        mBackButton = findViewById(R.id.navbar_back);
         FooterButtonStyleUtils.applyPrimaryButtonPartnerResource(context, mNextButton, true);
         FooterButtonStyleUtils.applySecondaryButtonPartnerResource(context, mSkipButton, true);
+        mNextButton.setBackgroundResource(R.drawable.bg_pill_primary);
         applyButtonRadius(mNextButton);
-        // After the partner styling, which gives Skip the accent as its text: on the wizard's
-        // orange gradient that could hardly be seen.
         mSkipButton.setBackgroundResource(R.drawable.bg_pill_secondary);
-        mSkipButton.setTextColor(context.getColor(android.R.color.white));
+        TypedArray textColorAttr = context.obtainStyledAttributes(
+                new int[] {android.R.attr.textColorPrimary});
+        try {
+            mSkipButton.setTextColor(textColorAttr.getColor(0,
+                    context.getColor(R.color.button_bar_text_enabled)));
+        } finally {
+            textColorAttr.recycle();
+        }
+        mNextButton.setTextColor(context.getColor(R.color.pill_primary_text));
 
         TypedArray a = context.getTheme().obtainStyledAttributes(
                 attrs, R.styleable.NavigationLayout, 0, 0);
         final boolean showSkipButton;
+        final boolean showBackButton;
         try {
             showSkipButton = a.getBoolean(
                     R.styleable.NavigationLayout_showSkipButton, false);
+            showBackButton = a.getBoolean(
+                    R.styleable.NavigationLayout_showBackButton, true);
         } finally {
             a.recycle();
         }
@@ -58,6 +74,7 @@ public class NavigationLayout extends RelativeLayout {
         if (showSkipButton) {
             mSkipButton.setVisibility(View.VISIBLE);
         }
+        mBackButton.setVisibility(showBackButton ? View.VISIBLE : View.GONE);
     }
 
     private void applyButtonRadius(Button button) {
@@ -70,7 +87,7 @@ public class NavigationLayout extends RelativeLayout {
         }
         if (background instanceof GradientDrawable gradient) {
             gradient.setCornerRadius(
-                    getResources().getDimension(R.dimen.penguin_button_corner_radius));
+                    getResources().getDimension(R.dimen.lunaris_button_corner_radius));
         }
     }
 
@@ -82,8 +99,13 @@ public class NavigationLayout extends RelativeLayout {
         return mNextButton;
     }
 
+    public ImageButton getBackButton() {
+        return mBackButton;
+    }
+
     public void setNavigationBarListener(NavigationBarListener listener) {
         mSkipButton.setOnClickListener(view -> listener.onSkip());
         mNextButton.setOnClickListener(view -> listener.onNavigateNext());
+        mBackButton.setOnClickListener(view -> listener.onNavigateBack());
     }
 }

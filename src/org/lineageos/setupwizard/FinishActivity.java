@@ -62,7 +62,15 @@ public class FinishActivity extends BaseSetupWizardActivity {
         if (LOGV) {
             logActivityState("onCreate savedInstanceState=" + savedInstanceState);
         }
-        setNextText(R.string.start);
+        setNextText(R.string.finish_button);
+        final View enterButton = findViewById(R.id.enter_button);
+        if (enterButton != null) {
+            enterButton.setOnClickListener(v -> onNavigateNext());
+        }
+        final View backButton = findViewById(R.id.finish_back);
+        if (backButton != null) {
+            backButton.setOnClickListener(v -> onNavigateBack());
+        }
         Illustrations.play(findViewById(R.id.finish_illustration), R.raw.finish_smile, false);
 
         // Edge-to-edge. Needed for the background view to fill the full screen.
@@ -108,6 +116,14 @@ public class FinishActivity extends BaseSetupWizardActivity {
 
     private void disableNavigation() {
         hideNextButton();
+        final View enterButton = findViewById(R.id.enter_button);
+        if (enterButton != null) {
+            enterButton.setVisibility(View.INVISIBLE);
+        }
+        final View backButton = findViewById(R.id.finish_back);
+        if (backButton != null) {
+            backButton.setVisibility(View.INVISIBLE);
+        }
         SystemBarHelper.setBackButtonVisible(getWindow(), false);
     }
 

@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: The PenguinOS Project
+ * SPDX-FileCopyrightText: The Lunaris CLO Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -7,28 +7,21 @@ package org.lineageos.setupwizard;
 
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.RadioGroup;
 
 public class IconStyleActivity extends BaseSetupWizardActivity {
 
-    private static final String SETTING_NOS_THEMED_ICONS = "nos_themed_icons";
-    
+    private static final String SETTING_QS_MIST = "qs_mist_enabled";
+    private static final String SETTING_QS_SPLIT_SHADE = "qs_split_shade";
     private static final String SETTING_QS_PANEL_STYLE = "qs_panel_style";
-    
-    private static final String SETTING_DUAL_SHADE = "dual_shade";
 
-    private static final int QS_STYLE_DEFAULT = 0;
-    private static final int QS_STYLE_PENGUIN = 1;
-    private static final int QS_STYLE_MYUI = 2;
-    private static final int QS_STYLE_HARMONY = 3;
-    private static final int QS_STYLE_COLOROS = 5;
-    private static final int QS_STYLE_STOCK = 6;
+    private static final int QS_STYLE_CARD = 0;
+    private static final int QS_STYLE_CLASSIC = 1;
 
-    private CompoundButton mEnableNosIcons;
+    private CompoundButton mQsMistSwitch;
+    private CompoundButton mQsSplitShadeSwitch;
     private RadioGroup mQsStyle;
-    private RadioGroup mQsLayout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,66 +29,42 @@ public class IconStyleActivity extends BaseSetupWizardActivity {
         setNextText(R.string.next);
         getGlifLayout().setDescriptionText(getString(R.string.nos_icons_description));
 
-        mEnableNosIcons = findViewById(R.id.nos_icons_checkbox);
-        final View row = findViewById(R.id.nos_icons);
-        row.setOnClickListener(v -> mEnableNosIcons.setChecked(!mEnableNosIcons.isChecked()));
+        mQsMistSwitch = findViewById(R.id.qs_mist_switch);
+        findViewById(R.id.qs_mist_row).setOnClickListener(v -> mQsMistSwitch.toggle());
+
+        mQsSplitShadeSwitch = findViewById(R.id.qs_split_shade_switch);
+        findViewById(R.id.qs_split_shade_row).setOnClickListener(
+                v -> mQsSplitShadeSwitch.toggle());
 
         mQsStyle = findViewById(R.id.qs_style_radio_group);
-        mQsLayout = findViewById(R.id.qs_layout_radio_group);
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        mEnableNosIcons.setChecked(getSecureInt(SETTING_NOS_THEMED_ICONS, 0) != 0);
-        final int qsStyle = getSecureInt(SETTING_QS_PANEL_STYLE, QS_STYLE_PENGUIN);
-        if (qsStyle == QS_STYLE_DEFAULT) {
-            mQsStyle.check(R.id.radio_qs_style_default);
-        } else if (qsStyle == QS_STYLE_HARMONY) {
-            mQsStyle.check(R.id.radio_qs_style_harmony);
-        } else if (qsStyle == QS_STYLE_MYUI) {
-            mQsStyle.check(R.id.radio_qs_style_myui);
-        } else if (qsStyle == QS_STYLE_STOCK) {
-            mQsStyle.check(R.id.radio_qs_style_stock);
-        } else if (qsStyle == QS_STYLE_COLOROS) {
-            mQsStyle.check(R.id.radio_qs_style_coloros);
-        } else {
-            mQsStyle.check(R.id.radio_qs_style_penguin);
-        }
-        mQsLayout.check(getSecureInt(SETTING_DUAL_SHADE, 0) != 0
-                ? R.id.radio_qs_layout_split : R.id.radio_qs_layout_combined);
+        mQsMistSwitch.setChecked(getSystemInt(SETTING_QS_MIST, 0) != 0);
+        mQsSplitShadeSwitch.setChecked(getSystemInt(SETTING_QS_SPLIT_SHADE, 0) != 0);
+        final int qsStyle = getSystemInt(SETTING_QS_PANEL_STYLE, QS_STYLE_CARD);
+        mQsStyle.check(qsStyle == QS_STYLE_CLASSIC
+                ? R.id.radio_qs_style_classic : R.id.radio_qs_style_card);
     }
 
     @Override
     protected void onNextPressed() {
-        putSecureInt(SETTING_NOS_THEMED_ICONS, mEnableNosIcons.isChecked() ? 1 : 0);
-        final int checkedQsStyle = mQsStyle.getCheckedRadioButtonId();
-        final int qsStyle;
-        if (checkedQsStyle == R.id.radio_qs_style_default) {
-            qsStyle = QS_STYLE_DEFAULT;
-        } else if (checkedQsStyle == R.id.radio_qs_style_harmony) {
-            qsStyle = QS_STYLE_HARMONY;
-        } else if (checkedQsStyle == R.id.radio_qs_style_myui) {
-            qsStyle = QS_STYLE_MYUI;
-        } else if (checkedQsStyle == R.id.radio_qs_style_stock) {
-            qsStyle = QS_STYLE_STOCK;
-        } else if (checkedQsStyle == R.id.radio_qs_style_coloros) {
-            qsStyle = QS_STYLE_COLOROS;
-        } else {
-            qsStyle = QS_STYLE_PENGUIN;
-        }
-        putSecureInt(SETTING_QS_PANEL_STYLE, qsStyle);
-        putSecureInt(SETTING_DUAL_SHADE,
-                mQsLayout.getCheckedRadioButtonId() == R.id.radio_qs_layout_split ? 1 : 0);
+        putSystemInt(SETTING_QS_MIST, mQsMistSwitch.isChecked() ? 1 : 0);
+        putSystemInt(SETTING_QS_SPLIT_SHADE, mQsSplitShadeSwitch.isChecked() ? 1 : 0);
+        putSystemInt(SETTING_QS_PANEL_STYLE,
+                mQsStyle.getCheckedRadioButtonId() == R.id.radio_qs_style_classic
+                        ? QS_STYLE_CLASSIC : QS_STYLE_CARD);
         super.onNextPressed();
     }
 
-    private int getSecureInt(String key, int defaultValue) {
-        return Settings.Secure.getInt(getContentResolver(), key, defaultValue);
+    private int getSystemInt(String key, int defaultValue) {
+        return Settings.System.getInt(getContentResolver(), key, defaultValue);
     }
 
-    private void putSecureInt(String key, int value) {
-        Settings.Secure.putInt(getContentResolver(), key, value);
+    private void putSystemInt(String key, int value) {
+        Settings.System.putInt(getContentResolver(), key, value);
     }
 
     @Override

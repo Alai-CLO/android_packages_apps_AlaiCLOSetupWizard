@@ -2,6 +2,7 @@
 <!--
      SPDX-FileCopyrightText: 2013 The CyanogenMod Project
      SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-FileCopyrightText: The Lunaris CLO Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
@@ -12,8 +13,8 @@
     <dimen name="location_text_margin_left">10dp</dimen>
     <dimen name="location_text_margin_right">30dp</dimen>
     <dimen name="base_margin_top">0dp</dimen>
-    
-    <dimen name="customisation_section_spacing">24dp</dimen>
+
+    <dimen name="customisation_section_spacing">22dp</dimen>
 
     <dimen name="welcome_content_container_padding_bottom">30dp</dimen>
     <dimen name="welcome_content_container_padding_end">24dp</dimen>
@@ -23,13 +24,14 @@
     <dimen name="welcome_title_line_height">64dp</dimen>
     <dimen name="welcome_accessibility_text_size">20sp</dimen>
 
-    <dimen name="penguin_window_corner_radius">32dp</dimen>
+    <dimen name="lunaris_window_corner_radius">32dp</dimen>
+    <dimen name="lunaris_button_corner_radius">100dp</dimen>
 
-    <dimen name="penguin_button_corner_radius">100dp</dimen>
     <dimen name="setup_card_radius">24dp</dimen>
     <dimen name="setup_card_radius_inner">6dp</dimen>
     <dimen name="setup_card_gap">3dp</dimen>
     <dimen name="setup_card_padding">20dp</dimen>
-    <dimen name="setup_card_padding_vertical">14dp</dimen>
-    <dimen name="setup_card_min_height">64dp</dimen>
+    <dimen name="setup_card_padding_vertical">15dp</dimen>
+    <dimen name="setup_card_min_height">66dp</dimen>
+    <dimen name="setup_card_stroke_width">1dp</dimen>
 </resources>

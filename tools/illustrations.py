@@ -1,146 +1,268 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: The PenguinOS Project
+# SPDX-FileCopyrightText: The Lunaris CLO Project
 # SPDX-License-Identifier: Apache-2.0
 
-"""Generates the PenguinSetupWizard Lottie illustrations into res/raw: python3 illustrations.py res/raw"""
-import json, sys
-from lottie import objects, NVector, Color
-from lottie.objects import easing
-from lottie.parsers.svg.importer import PathDParser
-from lottie.exporters.core import export_lottie
+"""Generates the Lunaris CLO Revived SetupWizard welcome_logo.json Lottie animation
+from the exact crescent moon, 4-point star, and orbital ring geometry."""
+import json
+import math
+import sys
 
 OUT = sys.argv[1]
-INK = Color(0.1, 0.1, 0.1)
-ACCENT = Color(0.91, 0.45, 0.2)
+# Replaced at runtime by Illustrations.java with ?android:attr/colorAccent and ?android:attr/textColorPrimary
+ACCENT = [0.91, 0.45, 0.2, 1]
+INK = [0.1, 0.1, 0.1, 1]
+
+# 512x512 canvas mapping 100x100 emblem space centered at (50, 50)
+SCALE = 5.0
+def map_pt(x, y):
+    return [round((x - 50.0) * SCALE + 256.0, 2), round((y - 50.0) * SCALE + 256.0, 2)]
 
 
-def kf(prop, frames, ease=None):
-    for t, v in frames:
-        prop.add_keyframe(t, v, ease or easing.Sigmoid())
+def arc_to_beziers(cx, cy, r, a_start, a_end, max_step=math.pi / 2.2):
+    """Split circular arc from a_start to a_end (radians) into cubic bezier segments."""
+    total = a_end - a_start
+    n = max(1, int(math.ceil(abs(total) / max_step)))
+    step = total / n
+    k = (4.0 / 3.0) * math.tan(step / 4.0)
+    segs = []
+    for i in range(n):
+        t0 = a_start + i * step
+        t1 = t0 + step
+        p0 = (cx + r * math.cos(t0), cy + r * math.sin(t0))
+        p1 = (cx + r * math.cos(t1), cy + r * math.sin(t1))
+        c1 = (p0[0] - k * r * math.sin(t0), p0[1] + k * r * math.cos(t0))
+        c2 = (p1[0] + k * r * math.sin(t1), p1[1] - k * r * math.cos(t1))
+        segs.append((p0, c1, c2, p1))
+    return segs
 
 
-def anim(w, h, frames, fps=60):
-    a = objects.Animation(frames, fps)
-    a.width, a.height = w, h
-    return a
+def build_closed_shape(segments):
+    v, i_t, o_t = [], [], []
+    n = len(segments)
+    for idx in range(n):
+        p0, c1, _, _ = segments[idx]
+        _, _, prev_c2, _ = segments[(idx - 1) % n]
+        vp = map_pt(*p0)
+        in_p = map_pt(*prev_c2)
+        out_p = map_pt(*c1)
+        v.append(vp)
+        i_t.append([round(in_p[0] - vp[0], 2), round(in_p[1] - vp[1], 2)])
+        o_t.append([round(out_p[0] - vp[0], 2), round(out_p[1] - vp[1], 2)])
+    return {"c": True, "v": v, "i": i_t, "o": o_t}
 
 
-def path_shape(d):
-    p = PathDParser(d)
-    p.parse()
-    return [objects.Path(b) for b in p.paths]
+def ease_kf(t1, v1, t2, v2):
+    return [
+        {
+            "t": t1,
+            "s": v1 if isinstance(v1, list) else [v1],
+            "i": {"x": [0.2], "y": [1.0]},
+            "o": {"x": [0.4], "y": [0.0]},
+        },
+        {
+            "t": t2,
+            "s": v2 if isinstance(v2, list) else [v2],
+        },
+    ]
 
 
-def welcome():
-    logo_body = ("M 163.688 289.604 C 168.393 294.977 161 299.006 161 299.006 C 161 299.006 163.688 303.036 169.065 301.021 "
-                 "C 169.065 301.021 183.852 290.947 255.768 296.992 C 255.768 296.992 309.537 303.708 308.193 290.275 "
-                 "C 308.193 290.275 314.914 282.216 269.21 257.366 C 269.21 257.366 224.851 216.397 330.373 204.979 "
-                 "C 330.373 204.979 451.353 194.233 378.093 319.827 C 378.093 319.827 310.209 376.915 323.651 389.676 "
-                 "L 415.731 526.015 C 415.731 526.015 426.485 532.731 426.485 526.015 L 440.599 457.51 L 418.419 359.453 "
-                 "C 418.419 359.453 491.008 337.961 482.27 204.979 C 482.27 204.979 462.779 57.894 273.915 139.832 "
-                 "C 273.915 139.832 201.327 174.084 220.146 231.172 C 220.146 231.172 158.984 284.231 163.688 289.604 Z")
-    a = anim(644, 644, 150)
-    layer = objects.ShapeLayer()
-    layer.name = "logo"
-    a.add_layer(layer)
-    layer.transform.anchor_point.value = NVector(322, 322)
-    layer.transform.position.value = NVector(322, 322)
-    kf(layer.transform.scale, [(0, NVector(88, 88)), (110, NVector(100, 100))])
+def make_crescent_shape():
+    # Fitted directly to Lunaris CLO Revived official pfp.png (residual < 1px)
+    ox, oy, orad = 49.91, 50.01, 26.56
+    ix, iy, irad = 60.91, 41.53, 23.70
+    tip_top = (45.06, 23.90)
+    tip_br = (73.93, 61.34)
 
-    eye = layer.add_shape(objects.Group())
-    eye.name = "eye"
-    eye.add_shape(objects.Ellipse(NVector(317.6, 232.5), NVector(57.8, 12.1)))
-    eye.add_shape(objects.Fill(ACCENT)).name = "accent eye"
-    eye.transform.anchor_point.value = NVector(317.6, 232.5)
-    eye.transform.position.value = NVector(317.6, 232.5)
-    kf(eye.transform.scale, [(84, NVector(0, 0)), (100, NVector(118, 118)), (114, NVector(100, 100))])
+    # Outer arc CCW (decreasing angle in screen coords) from tip_top through left/bottom to tip_br
+    a_o_top = math.atan2(tip_top[1] - oy, tip_top[0] - ox)
+    a_o_br = math.atan2(tip_br[1] - oy, tip_br[0] - ox)
+    if a_o_br > a_o_top:
+        a_o_br -= 2 * math.pi  # go long way around left & bottom
+    outer_segs = arc_to_beziers(ox, oy, orad, a_o_top, a_o_br)
 
-    body = layer.add_shape(objects.Group())
-    body.name = "body"
-    for s in path_shape(logo_body):
-        body.add_shape(s)
-    trim = objects.Trim()
-    kf(trim.end, [(0, 0), (72, 100)])
-    stroke = objects.Stroke(ACCENT, 9)
-    stroke.name = "accent outline"
-    stroke.line_cap = objects.LineCap.Round
-    stroke.line_join = objects.LineJoin.Round
-    kf(stroke.opacity, [(70, 100), (100, 0)])
-    fill = objects.Fill(ACCENT)
-    fill.name = "accent body"
-    kf(fill.opacity, [(56, 0), (96, 100)])
-    body.add_shape(stroke)
-    body.add_shape(trim)
-    body.add_shape(fill)
-    return a
+    # Inner arc CW (increasing angle in screen coords) from tip_br back through hollow to tip_top
+    a_i_br = math.atan2(tip_br[1] - iy, tip_br[0] - ix)
+    a_i_top = math.atan2(tip_top[1] - iy, tip_top[0] - ix)
+    if a_i_top < a_i_br:
+        a_i_top += 2 * math.pi
+    inner_segs = arc_to_beziers(ix, iy, irad, a_i_br, a_i_top)
+
+    return build_closed_shape(outer_segs + inner_segs)
 
 
-def smile():
-    a = anim(400, 400, 110)
-    layer = objects.ShapeLayer()
-    layer.name = "smile"
-    a.add_layer(layer)
-    layer.transform.anchor_point.value = NVector(200, 200)
-    kf(layer.transform.position, [(10, NVector(200, 214)), (48, NVector(200, 200))])
+def make_star_shape():
+    cx, cy = 64.18, 38.24
+    rx, ry = 5.09, 5.21
+    # Quad curve Q(c) from p0 to p1 -> cubic c1 = p0 + 2/3*(c - p0), c2 = p1 + 2/3*(c - p1)
+    def qseg(p0, c, p1):
+        c1 = (p0[0] + (2.0 / 3.0) * (c[0] - p0[0]), p0[1] + (2.0 / 3.0) * (c[1] - p0[1]))
+        c2 = (p1[0] + (2.0 / 3.0) * (c[0] - p1[0]), p1[1] + (2.0 / 3.0) * (c[1] - p1[1]))
+        return (p0, c1, c2, p1)
 
-    for name, x in (("left eye", 140), ("right eye", 260)):
-        eye = layer.add_shape(objects.Group())
-        eye.name = name
-        eye.add_shape(objects.Ellipse(NVector(x, 150), NVector(34, 50)))
-        eye.add_shape(objects.Fill(INK)).name = "ink eye"
-        eye.transform.anchor_point.value = NVector(x, 150)
-        eye.transform.position.value = NVector(x, 150)
-        kf(eye.transform.scale, [(0, NVector(100, 0)), (14, NVector(100, 112)), (22, NVector(100, 100)),
-                                 (78, NVector(100, 100)), (83, NVector(100, 10)), (88, NVector(100, 100))])
-
-    mouth = layer.add_shape(objects.Group())
-    mouth.name = "mouth"
-    for s in path_shape("M 104 236 C 140 316 260 316 296 236"):
-        mouth.add_shape(s)
-    trim = objects.Trim()
-    kf(trim.end, [(14, 0), (50, 100)])
-    stroke = objects.Stroke(ACCENT, 30)
-    stroke.name = "accent mouth"
-    kf(stroke.opacity, [(13, 0), (14, 100)], easing.Jump())
-    stroke.line_cap = objects.LineCap.Round
-    mouth.add_shape(stroke)
-    mouth.add_shape(trim)
-    return a
+    top = (cx, cy - ry)
+    right = (cx + rx, cy)
+    bottom = (cx, cy + ry)
+    left = (cx - rx, cy)
+    ctr = (cx, cy)
+    return build_closed_shape([
+        qseg(top, ctr, right),
+        qseg(right, ctr, bottom),
+        qseg(bottom, ctr, left),
+        qseg(left, ctr, top),
+    ])
 
 
-def sim():
-    a = anim(400, 400, 150)
-    phone = objects.ShapeLayer()
-    phone.name = "phone"
-    a.add_layer(phone)
-    body = phone.add_shape(objects.Group())
-    body.name = "phone body"
-    body.add_shape(objects.Rect(NVector(262, 200), NVector(150, 300), 26))
-    body.add_shape(objects.Stroke(INK, 10)).name = "ink phone"
-    slot = phone.add_shape(objects.Group())
-    slot.name = "slot"
-    slot.add_shape(objects.Rect(NVector(187, 150), NVector(12, 70), 6))
-    slot.add_shape(objects.Fill(INK)).name = "ink slot"
+def make_welcome_lottie():
+    star_pos = map_pt(64.18, 38.24)
 
-    card = objects.ShapeLayer()
-    card.name = "card"
-    a.add_layer(card)
-    card.transform.anchor_point.value = NVector(0, 0)
-    kf(card.transform.position, [(24, NVector(0, 0)), (80, NVector(64, 0))])
-    kf(card.transform.opacity, [(0, 0), (16, 100), (96, 100), (110, 0)], easing.Linear())
-    g = card.add_shape(objects.Group())
-    g.name = "card body"
-    for s in path_shape("M 70 122 L 108 122 L 124 138 L 124 178 Q 124 186 116 186 L 70 186 Q 62 186 62 178 L 62 130 Q 62 122 70 122 Z"):
-        g.add_shape(s)
-    g.add_shape(objects.Fill(ACCENT)).name = "accent card"
-    chip = card.add_shape(objects.Group())
-    chip.name = "chip"
-    chip.add_shape(objects.Rect(NVector(92, 160), NVector(26, 20), 4))
-    chip.add_shape(objects.Fill(Color(1, 1, 1))).name = "chip fill"
-    return a
+    ring_group = {
+        "ty": "gr",
+        "nm": "orbital_ring",
+        "it": [
+            {
+                "ty": "el",
+                "nm": "ring",
+                "p": {"a": 0, "k": [256, 256]},
+                "s": {"a": 0, "k": [420, 420]},
+            },
+            {
+                "ty": "st",
+                "nm": "ring_stroke",
+                "c": {"a": 0, "k": INK},
+                "o": {"a": 1, "k": ease_kf(0, 0, 68, 28)},
+                "w": {"a": 0, "k": 5},
+                "lc": 2,
+                "lj": 2,
+            },
+            {
+                "ty": "tm",
+                "nm": "ring_trim",
+                "s": {"a": 0, "k": 0},
+                "e": {"a": 1, "k": ease_kf(0, 0, 92, 100)},
+                "o": {"a": 0, "k": -90},
+            },
+            {
+                "ty": "tr",
+                "p": {"a": 0, "k": [0, 0]},
+                "a": {"a": 0, "k": [0, 0]},
+                "s": {"a": 0, "k": [100, 100]},
+                "r": {"a": 0, "k": 0},
+                "o": {"a": 0, "k": 100},
+            },
+        ],
+    }
+
+    moon_group = {
+        "ty": "gr",
+        "nm": "crescent_moon",
+        "it": [
+            {"ty": "sh", "nm": "moon_path", "ks": {"a": 0, "k": make_crescent_shape()}},
+            {
+                "ty": "st",
+                "nm": "moon_outline",
+                "c": {"a": 0, "k": INK},
+                "o": {"a": 1, "k": ease_kf(58, 100, 86, 0)},
+                "w": {"a": 0, "k": 7},
+                "lc": 2,
+                "lj": 2,
+            },
+            {
+                "ty": "tm",
+                "nm": "moon_trim",
+                "s": {"a": 0, "k": 0},
+                "e": {"a": 1, "k": ease_kf(6, 0, 66, 100)},
+                "o": {"a": 0, "k": 0},
+            },
+            {
+                "ty": "fl",
+                "nm": "moon_fill",
+                "c": {"a": 0, "k": INK},
+                "o": {"a": 1, "k": ease_kf(44, 0, 82, 100)},
+                "r": 1,
+            },
+            {
+                "ty": "tr",
+                "p": {"a": 0, "k": [0, 0]},
+                "a": {"a": 0, "k": [0, 0]},
+                "s": {"a": 0, "k": [100, 100]},
+                "r": {"a": 0, "k": 0},
+                "o": {"a": 0, "k": 100},
+            },
+        ],
+    }
+
+    star_group = {
+        "ty": "gr",
+        "nm": "four_point_star",
+        "it": [
+            {"ty": "sh", "nm": "star_path", "ks": {"a": 0, "k": make_star_shape()}},
+            {
+                "ty": "fl",
+                "nm": "star_fill",
+                "c": {"a": 0, "k": INK},
+                "o": {"a": 1, "k": ease_kf(60, 0, 74, 100)},
+                "r": 1,
+            },
+            {
+                "ty": "tr",
+                "p": {"a": 0, "k": star_pos},
+                "a": {"a": 0, "k": star_pos},
+                "s": {
+                    "a": 1,
+                    "k": [
+                        {"t": 58, "s": [0, 0], "i": {"x": [0.2], "y": [1.0]}, "o": {"x": [0.4], "y": [0.0]}},
+                        {"t": 78, "s": [118, 118], "i": {"x": [0.2], "y": [1.0]}, "o": {"x": [0.4], "y": [0.0]}},
+                        {"t": 96, "s": [100, 100]},
+                    ],
+                },
+                "r": {"a": 0, "k": 0},
+                "o": {"a": 0, "k": 100},
+            },
+        ],
+    }
+
+    return {
+        "v": "5.7.4",
+        "fr": 60,
+        "ip": 0,
+        "op": 130,
+        "w": 512,
+        "h": 512,
+        "nm": "lunaris_welcome_logo",
+        "ddd": 0,
+        "assets": [],
+        "layers": [
+            {
+                "ddd": 0,
+                "ind": 1,
+                "ty": 4,
+                "nm": "lunaris_emblem",
+                "sr": 1,
+                "ks": {
+                    "o": {"a": 0, "k": 100},
+                    "r": {"a": 0, "k": 0},
+                    "p": {"a": 0, "k": [256, 256, 0]},
+                    "a": {"a": 0, "k": [256, 256, 0]},
+                    "s": {"a": 1, "k": ease_kf(0, [88, 88, 100], 98, [100, 100, 100])},
+                },
+                "ao": 0,
+                "shapes": [ring_group, moon_group, star_group],
+                "ip": 0,
+                "op": 130,
+                "st": 0,
+                "bm": 0,
+            }
+        ],
+    }
 
 
-for name, make in (("welcome_logo", welcome), ("finish_smile", smile), ("sim_insert", sim)):
-    with open(f"{OUT}/{name}.json", "w") as f:
-        export_lottie(make(), f)
-    print("wrote", name)
+def main():
+    out_path = f"{OUT}/welcome_logo.json"
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(make_welcome_lottie(), f)
+    print("wrote", out_path)
+
+
+if __name__ == "__main__":
+    main()

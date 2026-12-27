@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: The PenguinOS Project
+ * SPDX-FileCopyrightText: The Lunaris CLO Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -7,24 +7,20 @@ package org.lineageos.setupwizard;
 
 import android.os.Bundle;
 import android.provider.Settings;
+import android.widget.CompoundButton;
 import android.widget.RadioGroup;
 
 public class PanelStyleActivity extends BaseSetupWizardActivity {
 
-    private static final String SETTING_VOLUME_PANEL_STYLE = "volume_panel_style";
-    
-    private static final String SETTING_POWER_MENU_STYLE = "power_menu_style";
+    private static final String SETTING_POWER_MENU_STYLE = "power_menu_compose_style";
+    private static final String SETTING_VOLUME_PANEL_ON_LEFT = "volume_panel_on_left";
 
-    private static final int VOLUME_PANEL_STYLE_DEFAULT = 0;
-    private static final int VOLUME_PANEL_STYLE_EXPANDABLE = 1;
-    private static final int VOLUME_PANEL_STYLE_ONE_UI = 2;
-    private static final int VOLUME_PANEL_STYLE_MYUI = 3;
-    private static final int VOLUME_PANEL_STYLE_COLOROS = 4;
-    private static final int POWER_MENU_STYLE_PENGUIN = 0;
-    private static final int POWER_MENU_STYLE_IOS = 1;
+    private static final int POWER_MENU_STYLE_LEGACY = 0;
+    private static final int POWER_MENU_STYLE_GRID = 1;
+    private static final int POWER_MENU_STYLE_SLIDER = 2;
 
-    private RadioGroup mVolumePanelStyle;
     private RadioGroup mPowerMenuStyle;
+    private CompoundButton mVolumePanelLeft;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,53 +28,39 @@ public class PanelStyleActivity extends BaseSetupWizardActivity {
         setNextText(R.string.next);
         getGlifLayout().setDescriptionText(getString(R.string.panel_styles_description));
 
-        mVolumePanelStyle = findViewById(R.id.volume_panel_style_radio_group);
         mPowerMenuStyle = findViewById(R.id.power_menu_style_radio_group);
+        mVolumePanelLeft = findViewById(R.id.volume_panel_left_switch);
+        findViewById(R.id.volume_panel_left_row).setOnClickListener(
+                v -> mVolumePanelLeft.toggle());
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        final int volumeStyle =
-                getSecureInt(SETTING_VOLUME_PANEL_STYLE, VOLUME_PANEL_STYLE_DEFAULT);
-        final int volumeId;
-        if (volumeStyle == VOLUME_PANEL_STYLE_COLOROS) {
-            volumeId = R.id.radio_volume_panel_coloros;
-        } else if (volumeStyle == VOLUME_PANEL_STYLE_MYUI) {
-            volumeId = R.id.radio_volume_panel_myui;
-        } else if (volumeStyle == VOLUME_PANEL_STYLE_ONE_UI) {
-            volumeId = R.id.radio_volume_panel_oneui;
-        } else if (volumeStyle == VOLUME_PANEL_STYLE_EXPANDABLE) {
-            volumeId = R.id.radio_volume_panel_expandable;
+        final int powerStyle = getSecureInt(SETTING_POWER_MENU_STYLE, POWER_MENU_STYLE_GRID);
+        if (powerStyle == POWER_MENU_STYLE_LEGACY) {
+            mPowerMenuStyle.check(R.id.radio_power_menu_legacy);
+        } else if (powerStyle == POWER_MENU_STYLE_SLIDER) {
+            mPowerMenuStyle.check(R.id.radio_power_menu_slider);
         } else {
-            volumeId = R.id.radio_volume_panel_default;
+            mPowerMenuStyle.check(R.id.radio_power_menu_grid);
         }
-        mVolumePanelStyle.check(volumeId);
-        mPowerMenuStyle.check(
-                getSecureInt(SETTING_POWER_MENU_STYLE, POWER_MENU_STYLE_PENGUIN)
-                        == POWER_MENU_STYLE_IOS
-                        ? R.id.radio_power_menu_ios : R.id.radio_power_menu_penguin);
+        mVolumePanelLeft.setChecked(getSecureInt(SETTING_VOLUME_PANEL_ON_LEFT, 0) != 0);
     }
 
     @Override
     protected void onNextPressed() {
-        final int checked = mVolumePanelStyle.getCheckedRadioButtonId();
-        final int volumeStyle;
-        if (checked == R.id.radio_volume_panel_coloros) {
-            volumeStyle = VOLUME_PANEL_STYLE_COLOROS;
-        } else if (checked == R.id.radio_volume_panel_myui) {
-            volumeStyle = VOLUME_PANEL_STYLE_MYUI;
-        } else if (checked == R.id.radio_volume_panel_oneui) {
-            volumeStyle = VOLUME_PANEL_STYLE_ONE_UI;
-        } else if (checked == R.id.radio_volume_panel_expandable) {
-            volumeStyle = VOLUME_PANEL_STYLE_EXPANDABLE;
+        final int checked = mPowerMenuStyle.getCheckedRadioButtonId();
+        final int powerStyle;
+        if (checked == R.id.radio_power_menu_legacy) {
+            powerStyle = POWER_MENU_STYLE_LEGACY;
+        } else if (checked == R.id.radio_power_menu_slider) {
+            powerStyle = POWER_MENU_STYLE_SLIDER;
         } else {
-            volumeStyle = VOLUME_PANEL_STYLE_DEFAULT;
+            powerStyle = POWER_MENU_STYLE_GRID;
         }
-        putSecureInt(SETTING_VOLUME_PANEL_STYLE, volumeStyle);
-        putSecureInt(SETTING_POWER_MENU_STYLE,
-                mPowerMenuStyle.getCheckedRadioButtonId() == R.id.radio_power_menu_ios
-                        ? POWER_MENU_STYLE_IOS : POWER_MENU_STYLE_PENGUIN);
+        putSecureInt(SETTING_POWER_MENU_STYLE, powerStyle);
+        putSecureInt(SETTING_VOLUME_PANEL_ON_LEFT, mVolumePanelLeft.isChecked() ? 1 : 0);
         super.onNextPressed();
     }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: The PenguinOS Project
+     SPDX-FileCopyrightText: The Lunaris CLO Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <set xmlns:android="http://schemas.android.com/apk/res/android"
@@ -9,10 +9,18 @@
     android:zAdjustment="normal">
     <translate
         android:duration="@integer/sw_page_duration"
-        android:fromXDelta="-30%"
+        android:fromXDelta="-14%"
         android:toXDelta="0%" />
-    <alpha
+    <scale
         android:duration="@integer/sw_page_duration"
-        android:fromAlpha="0.5"
-        android:toAlpha="1" />
+        android:fromXScale="0.985"
+        android:toXScale="1.0"
+        android:fromYScale="0.985"
+        android:toYScale="1.0"
+        android:pivotX="50%"
+        android:pivotY="50%" />
+    <alpha
+        android:duration="280"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
 </set>

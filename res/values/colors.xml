@@ -2,17 +2,31 @@
 <!--
      SPDX-FileCopyrightText: 2013 The CyanogenMod Project
      SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-FileCopyrightText: The Lunaris CLO Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    
-    <color name="lineage_accent">#C8783E</color>
+    <color name="lunaris_accent">#4E6EF2</color>
+    <color name="lineage_accent">@color/lunaris_accent</color>
+    <color name="lunaris_accent_soft">#224E6EF2</color>
+    <color name="lunaris_accent_border">#444E6EF2</color>
+    <color name="lunaris_halo_color">#44F4A6C8</color>
 
-    <color name="button_bar_text_enabled">#ff1e1e1e</color>
-    <color name="button_bar_text_disabled">#321e1e1e</color>
+    <color name="pill_primary_bg">#FF0B0D12</color>
+    <color name="pill_primary_text">#FFFFFFFF</color>
+    <color name="pill_secondary_bg">#120B0D12</color>
+    <color name="pill_secondary_stroke">#220B0D12</color>
 
-    <color name="divider">#40000000</color>
+    <color name="codename_chip_bg">#55FFFFFF</color>
+    <color name="codename_chip_stroke">#300B0D12</color>
+    <color name="codename_chip_text">#FF1A1D29</color>
+
+    <color name="button_bar_text_enabled">#FF141824</color>
+    <color name="button_bar_text_disabled">#4D141824</color>
+
+    <color name="divider">#1F0F172A</color>
 
     <color name="sud_glif_background_color">#00000000</color>
-    <color name="setup_card_background">#B8FFFFFF</color>
+    <color name="setup_card_background">#CCFFFFFF</color>
+    <color name="setup_card_stroke">#180F172A</color>
 </resources>
