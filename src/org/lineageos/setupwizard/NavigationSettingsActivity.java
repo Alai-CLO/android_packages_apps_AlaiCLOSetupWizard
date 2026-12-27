@@ -75,6 +75,30 @@ public class NavigationSettingsActivity extends BaseSetupWizardActivity {
         mHideGesturalHint.setChecked(Settings.Secure.getInt(
                 getContentResolver(), Settings.Secure.NAVIGATION_BAR_HINT, 1) == 0);
 
+        final Bundle settingsBundle = mSetupWizardApp.getSettingsBundle();
+        if (settingsBundle.containsKey(NAVIGATION_OPTION_KEY)) {
+            mSelection = settingsBundle.getString(NAVIGATION_OPTION_KEY,
+                    NAV_BAR_MODE_GESTURAL_OVERLAY);
+        } else {
+            final int currentMode = Settings.Secure.getInt(getContentResolver(),
+                    Settings.Secure.NAVIGATION_MODE, 2);
+            mSelection = currentMode == 0
+                    ? NAV_BAR_MODE_3BUTTON_OVERLAY
+                    : NAV_BAR_MODE_GESTURAL_OVERLAY;
+        }
+        if (NAV_BAR_MODE_3BUTTON_OVERLAY.equals(mSelection)
+                && findViewById(R.id.radio_sw_keys).getVisibility() == View.VISIBLE) {
+            radioGroup.check(R.id.radio_sw_keys);
+            navigationIllustration.setAnimation(R.raw.lottie_system_nav_3_button);
+            mHideGesturalHint.setVisibility(View.INVISIBLE);
+        } else {
+            mSelection = NAV_BAR_MODE_GESTURAL_OVERLAY;
+            radioGroup.check(R.id.radio_gesture);
+            navigationIllustration.setAnimation(R.raw.lottie_system_nav_fully_gestural);
+            mHideGesturalHint.setVisibility(View.VISIBLE);
+        }
+        navigationIllustration.playAnimation();
+
         radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == R.id.radio_gesture) {
                 mSelection = NAV_BAR_MODE_GESTURAL_OVERLAY;

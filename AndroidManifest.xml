@@ -311,6 +311,19 @@
         </activity>
 
         <activity
+            android:name=".DisplaySizeActivity"
+            android:label="@string/activity_label_empty"
+            android:configChanges="mcc|mnc|fontScale|density"
+            android:immersive="true"
+            android:exported="true"
+            android:windowSoftInputMode="stateAlwaysHidden">
+            <intent-filter>
+                <action android:name="org.lineageos.setupwizard.DISPLAY_SIZE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".LiquidGlassActivity"
             android:label="@string/activity_label_empty"
             android:configChanges="mcc|mnc"

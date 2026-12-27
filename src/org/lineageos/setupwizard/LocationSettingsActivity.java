@@ -52,6 +52,10 @@ public class LocationSettingsActivity extends BaseSetupWizardActivity {
             checked &= mUserManager.hasUserRestriction(UserManager.DISALLOW_SHARE_LOCATION);
         }
         mLocationAccess.setChecked(checked);
+        if (mUserManager.isMainUser()) {
+            mLocationAgpsAccess.setChecked(Settings.Global.getInt(
+                    getContentResolver(), Settings.Global.ASSISTED_GPS_ENABLED, 1) != 0);
+        }
     }
 
     @Override
@@ -62,8 +66,10 @@ public class LocationSettingsActivity extends BaseSetupWizardActivity {
             mUserManager.setUserRestriction(UserManager.DISALLOW_SHARE_LOCATION,
                     !mLocationAccess.isChecked());
         }
-        Settings.Global.putInt(getContentResolver(), Settings.Global.ASSISTED_GPS_ENABLED,
-                mLocationAgpsAccess.isChecked() ? 1 : 0);
+        if (mUserManager.isMainUser()) {
+            Settings.Global.putInt(getContentResolver(), Settings.Global.ASSISTED_GPS_ENABLED,
+                    mLocationAgpsAccess.isChecked() ? 1 : 0);
+        }
         super.onNextPressed();
     }
 

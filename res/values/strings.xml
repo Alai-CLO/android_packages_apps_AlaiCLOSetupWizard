@@ -149,6 +149,25 @@
     <string name="dark">Dark</string>
     <string name="light">Light</string>
 
+    <!-- Display size & text page -->
+    <string name="setup_display_size">Display size &amp; text</string>
+    <string name="display_size_summary">Adjust text and icon size so everything feels comfortable to read</string>
+    <string name="display_size_preview_label">Preview</string>
+    <string name="display_size_preview_home">Home screen</string>
+    <string name="display_size_section_label">Size options</string>
+    <string name="font_size_title">Font size</string>
+    <string name="font_size_summary">Make text bigger or smaller</string>
+    <string name="display_size_option_title">Display size</string>
+    <string name="display_size_option_summary">Make everything bigger or smaller</string>
+    <string name="display_size_smaller">Smaller</string>
+    <string name="display_size_larger">Larger</string>
+    <string name="display_preview_app_phone">Phone</string>
+    <string name="display_preview_app_wifi">Wi-Fi</string>
+    <string name="display_preview_app_qs">Controls</string>
+    <string name="display_preview_app_clock">Clock</string>
+    <string name="display_preview_app_maps">Maps</string>
+    <string name="display_preview_app_theme">Themes</string>
+
     <!-- Glass & Blur page -->
     <string name="liquid_glass_title">Glass &amp; blur</string>
     <string name="liquid_glass_description">A translucent, light-bending finish for Quick Settings, notifications, and system surfaces.</string>
