@@ -20,13 +20,11 @@ import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewRootImpl;
 import android.widget.CompoundButton;
 import android.widget.RadioButton;
 
 import com.android.internal.graphics.drawable.AxBlurCustomization;
 import com.android.internal.graphics.drawable.AxBlurRimPainter;
-import com.android.internal.graphics.drawable.BackgroundBlurDrawable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -122,7 +120,6 @@ public final class Cards {
         mask.setCornerRadii(radii);
         mask.setColor(Color.WHITE);
 
-        final BackgroundBlurDrawable[] blurHolder = new BackgroundBlurDrawable[1];
         final LayerDrawable layers = new LayerDrawable(new Drawable[] {fill, rimOverlay});
 
         final Runnable sync = () -> {
@@ -156,13 +153,6 @@ public final class Cards {
 
             fill.setColor(bgColor);
             fill.setStroke(strokeW, strokeColor);
-
-            if (blurHolder[0] != null) {
-                blurHolder[0].setColor(bgColor);
-                blurHolder[0].setBlurRadius(blurOn
-                        ? Math.round(state.getRadiusDp() * density) : 0);
-                blurHolder[0].setCornerRadius(top, top, bottom, bottom);
-            }
             rimOverlay.invalidateSelf();
             row.invalidate();
         };
@@ -170,28 +160,18 @@ public final class Cards {
         row.setBackground(new RippleDrawable(highlight(context), layers, mask));
         sync.run();
 
+        // Keep translucent fill directly over the in-window AuroraView instead of
+        // BackgroundBlurDrawable, which clears the window alpha to black when opaque.
         row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
                 blur.addListener(sync);
-                final ViewRootImpl root = v.getViewRootImpl();
-                if (root != null) {
-                    try {
-                        final BackgroundBlurDrawable bbd = root.createBackgroundBlurDrawable();
-                        blurHolder[0] = bbd;
-                        layers.setDrawable(0, bbd);
-                        sync.run();
-                    } catch (Throwable ignored) {
-                        layers.setDrawable(0, fill);
-                    }
-                }
+                sync.run();
             }
 
             @Override
             public void onViewDetachedFromWindow(View v) {
                 blur.removeListener(sync);
-                blurHolder[0] = null;
-                layers.setDrawable(0, fill);
             }
         });
     }

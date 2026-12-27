@@ -17,16 +17,14 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.View;
-import android.view.ViewRootImpl;
 
 import com.android.internal.graphics.drawable.AxBlurCustomization;
 import com.android.internal.graphics.drawable.AxBlurRimPainter;
-import com.android.internal.graphics.drawable.BackgroundBlurDrawable;
 
 /**
  * Circular keypad button background that follows the active system
- * AxBlurCustomization preset (Realistic / Natural / Soft / OFF) using
- * BackgroundBlurDrawable and AxBlurRimPainter in both Light and Dark themes.
+ * AxBlurCustomization preset (Realistic / Natural / Soft / OFF) over the
+ * in-window AuroraView backdrop using AxBlurRimPainter in Light and Dark themes.
  */
 public final class GlassCircleDrawable {
 
@@ -48,7 +46,6 @@ public final class GlassCircleDrawable {
         mask.setShape(GradientDrawable.OVAL);
         mask.setColor(Color.WHITE);
 
-        final BackgroundBlurDrawable[] blurHolder = new BackgroundBlurDrawable[1];
         final LayerDrawable layers = new LayerDrawable(new Drawable[] {fallbackFill, rimOverlay});
 
         final Runnable sync = () -> {
@@ -78,12 +75,6 @@ public final class GlassCircleDrawable {
             }
             fallbackFill.setColor(fillColor);
             fallbackFill.setStroke(strokeW, strokeColor);
-            if (blurHolder[0] != null) {
-                blurHolder[0].setColor(fillColor);
-                blurHolder[0].setBlurRadius(blurOn
-                        ? Math.round(state.getRadiusDp() * density) : 0);
-                blurHolder[0].setCornerRadius(cornerRadiusPx);
-            }
             rimOverlay.invalidateSelf();
             view.invalidate();
         };
@@ -92,28 +83,18 @@ public final class GlassCircleDrawable {
         view.setBackground(new RippleDrawable(ColorStateList.valueOf(rippleColor), layers, mask));
         sync.run();
 
+        // Keep translucent fill directly over the in-window AuroraView instead of
+        // BackgroundBlurDrawable, which clears the window alpha to black when opaque.
         view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
                 blur.addListener(sync);
-                final ViewRootImpl root = v.getViewRootImpl();
-                if (root != null) {
-                    try {
-                        final BackgroundBlurDrawable bbd = root.createBackgroundBlurDrawable();
-                        blurHolder[0] = bbd;
-                        layers.setDrawable(0, bbd);
-                        sync.run();
-                    } catch (Throwable ignored) {
-                        layers.setDrawable(0, fallbackFill);
-                    }
-                }
+                sync.run();
             }
 
             @Override
             public void onViewDetachedFromWindow(View v) {
                 blur.removeListener(sync);
-                blurHolder[0] = null;
-                layers.setDrawable(0, fallbackFill);
             }
         });
     }
