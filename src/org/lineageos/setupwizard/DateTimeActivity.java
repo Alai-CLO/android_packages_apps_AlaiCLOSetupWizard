@@ -20,6 +20,10 @@ import android.icu.util.TimeZone.SystemTimeZoneType;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.telephony.SubscriptionInfo;
+import android.telephony.SubscriptionManager;
+import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.view.View;
 import android.widget.AdapterView;
@@ -75,7 +79,7 @@ public class DateTimeActivity extends BaseSetupWizardActivity implements
 
         final Spinner spinner = findViewById(R.id.timezone_list);
         final SimpleAdapter adapter = constructTimezoneAdapter(this);
-        mCurrentTimeZone = TimeZone.getDefault();
+        mCurrentTimeZone = detectInitialTimeZone(this);
         View dateView = findViewById(R.id.date_item);
         dateView.setOnClickListener((view) -> showDatePicker());
         View timeView = findViewById(R.id.time_item);
@@ -87,7 +91,7 @@ public class DateTimeActivity extends BaseSetupWizardActivity implements
             int tzIndex = getTimeZoneIndex(adapter, mCurrentTimeZone);
             spinner.setAdapter(adapter);
             if (tzIndex != -1) {
-                spinner.setSelection(tzIndex);
+                spinner.setSelection(tzIndex, false);
             }
             spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override
@@ -96,13 +100,12 @@ public class DateTimeActivity extends BaseSetupWizardActivity implements
                     final Map<?, ?> map = (Map<?, ?>) adapterView.getItemAtPosition(position);
                     final String tzId = (String) map.get(KEY_ID);
                     if (mCurrentTimeZone != null && !mCurrentTimeZone.getID().equals(tzId)) {
-                        // Update the system timezone value
                         final AlarmManager alarm =
                                 (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                         alarm.setTimeZone(tzId);
                         mCurrentTimeZone = TimeZone.getTimeZone(tzId);
+                        updateTimeAndDateDisplay();
                     }
-
                 }
 
                 @Override
@@ -256,14 +259,148 @@ public class DateTimeActivity extends BaseSetupWizardActivity implements
         return result;
     }
 
+    private static TimeZone detectInitialTimeZone(Context context) {
+        final TimeZone current = TimeZone.getDefault();
+        final String curCanonical = canonicalTzId(current != null ? current.getID() : "");
+        final boolean isUtcDefault = TextUtils.isEmpty(curCanonical)
+                || "GMT".equalsIgnoreCase(curCanonical)
+                || "UTC".equalsIgnoreCase(curCanonical)
+                || curCanonical.startsWith("Etc/GMT")
+                || curCanonical.startsWith("Etc/UTC");
+
+        final String detectedId = detectTimeZoneFromRegion(context);
+        if (!TextUtils.isEmpty(detectedId)) {
+            final String detectedCanonical = canonicalTzId(detectedId);
+            final boolean alreadyMatchesRegion = !isUtcDefault && !TextUtils.isEmpty(curCanonical)
+                    && curCanonical.equalsIgnoreCase(detectedCanonical);
+            if (!alreadyMatchesRegion) {
+                final AlarmManager alarm = context.getSystemService(AlarmManager.class);
+                if (alarm != null) {
+                    try {
+                        alarm.setTimeZone(detectedCanonical);
+                    } catch (SecurityException ignored) {
+                    }
+                }
+            }
+            return TimeZone.getTimeZone(detectedCanonical);
+        }
+        return current;
+    }
+
+    private static String canonicalTzId(String id) {
+        if (TextUtils.isEmpty(id)) {
+            return id;
+        }
+        final String canonical = android.icu.util.TimeZone.getCanonicalID(id);
+        return !TextUtils.isEmpty(canonical) ? canonical : id;
+    }
+
+    private static String detectTimeZoneFromRegion(Context context) {
+        String countryIso = null;
+        final TelephonyManager tm = context.getSystemService(TelephonyManager.class);
+        if (tm != null) {
+            // 1. Prefer live cellular tower country (actual physical region).
+            countryIso = tm.getNetworkCountryIso();
+            // 2. Fall back to SIM home country.
+            if (TextUtils.isEmpty(countryIso)) {
+                countryIso = tm.getSimCountryIso();
+            }
+        }
+        // 3. Multi-SIM fallback via active SubscriptionInfo.
+        if (TextUtils.isEmpty(countryIso)) {
+            final SubscriptionManager sm = context.getSystemService(SubscriptionManager.class);
+            if (sm != null) {
+                try {
+                    final List<SubscriptionInfo> subs = sm.getActiveSubscriptionInfoList();
+                    if (subs != null) {
+                        for (SubscriptionInfo sub : subs) {
+                            if (!TextUtils.isEmpty(sub.getCountryIso())) {
+                                countryIso = sub.getCountryIso();
+                                break;
+                            }
+                        }
+                    }
+                } catch (SecurityException ignored) {
+                }
+            }
+        }
+        // 4. Fall back to selected locale country.
+        if (TextUtils.isEmpty(countryIso)) {
+            final Locale locale = context.getResources().getConfiguration().getLocales().get(0);
+            if (locale != null) {
+                countryIso = locale.getCountry();
+            }
+        }
+
+        if (TextUtils.isEmpty(countryIso)) {
+            return null;
+        }
+        final String iso = countryIso.trim().toUpperCase(Locale.ROOT);
+        final Set<String> zones = android.icu.util.TimeZone.getAvailableIDs(
+                SystemTimeZoneType.CANONICAL_LOCATION, iso, null);
+        if (zones == null || zones.isEmpty()) {
+            return null;
+        }
+        // Prefer the most representative zone for common single/multi-zone countries.
+        switch (iso) {
+            case "IN":
+                if (zones.contains("Asia/Kolkata")) return "Asia/Kolkata";
+                break;
+            case "BD":
+                if (zones.contains("Asia/Dhaka")) return "Asia/Dhaka";
+                break;
+            case "PK":
+                if (zones.contains("Asia/Karachi")) return "Asia/Karachi";
+                break;
+            case "LK":
+                if (zones.contains("Asia/Colombo")) return "Asia/Colombo";
+                break;
+            case "NP":
+                if (zones.contains("Asia/Kathmandu")) return "Asia/Kathmandu";
+                break;
+            case "US":
+                if (zones.contains("America/New_York")) return "America/New_York";
+                break;
+            case "CA":
+                if (zones.contains("America/Toronto")) return "America/Toronto";
+                break;
+            case "RU":
+                if (zones.contains("Europe/Moscow")) return "Europe/Moscow";
+                break;
+            case "BR":
+                if (zones.contains("America/Sao_Paulo")) return "America/Sao_Paulo";
+                break;
+            case "AU":
+                if (zones.contains("Australia/Sydney")) return "Australia/Sydney";
+                break;
+            case "ID":
+                if (zones.contains("Asia/Jakarta")) return "Asia/Jakarta";
+                break;
+            default:
+                break;
+        }
+        return zones.iterator().next();
+    }
+
     private static int getTimeZoneIndex(SimpleAdapter adapter, TimeZone tz) {
         final String defaultId = tz.getID();
+        final String canonicalDefault = canonicalTzId(defaultId);
         final int listSize = adapter.getCount();
         for (int i = 0; i < listSize; i++) {
             final Map<?, ?> map = (Map<?, ?>) adapter.getItem(i);
             final String id = (String) map.get(KEY_ID);
-            if (defaultId.equals(id)) {
+            if (defaultId.equals(id) || canonicalDefault.equals(canonicalTzId(id))) {
                 // If current timezone is in this list, move focus to it
+                return i;
+            }
+        }
+        // Fallback to first zone sharing the same current UTC offset.
+        final int targetOffset = tz.getOffset(System.currentTimeMillis());
+        final long nowMs = System.currentTimeMillis();
+        for (int i = 0; i < listSize; i++) {
+            final Map<?, ?> map = (Map<?, ?>) adapter.getItem(i);
+            final String id = (String) map.get(KEY_ID);
+            if (TimeZone.getTimeZone(id).getOffset(nowMs) == targetOffset) {
                 return i;
             }
         }
