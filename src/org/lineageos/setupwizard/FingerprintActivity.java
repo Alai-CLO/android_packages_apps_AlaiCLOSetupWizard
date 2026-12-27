@@ -15,6 +15,7 @@ import android.os.CancellationSignal;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.HapticFeedbackConstants;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
@@ -173,6 +174,9 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
                         if (mProgressView == null) return;
                         if (mMaxSteps < 0) {
                             mMaxSteps = Math.max(1, remaining + 1);
+                        }
+                        if (mProgressView != null) {
+                            mProgressView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
                         }
                         final float progress = Math.max(0f,
                                 Math.min(1f, (float) (mMaxSteps - remaining) / mMaxSteps));

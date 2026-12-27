@@ -109,7 +109,7 @@
     <string name="setup_fingerprint_title">Fingerprint</string>
     <string name="setup_fingerprint_summary">Unlock with a tap.</string>
     <string name="setup_fingerprint_note">Kept only on this phone.</string>
-    <string name="setup_fingerprint_sensor_hint">Touch the sensor below repeatedly to add your print</string>
+    <string name="setup_fingerprint_sensor_hint">Lift and touch slightly different parts of your finger</string>
 
     <string name="setup_face_title">Face unlock</string>
     <string name="setup_face_summary">Unlock just by looking at your phone.</string>
