@@ -22,10 +22,9 @@
         android:background="@color/sw_page_background"
         android:visibility="visible" />
 
-    <View
+    <org.lineageos.setupwizard.widget.AuroraView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_aurora" />
+        android:layout_height="match_parent" />
 
     <LinearLayout
         android:id="@+id/linear_layout"

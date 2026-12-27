@@ -48,6 +48,7 @@ import java.util.List;
 
 import org.lineageos.setupwizard.NavigationLayout.NavigationBarListener;
 import org.lineageos.setupwizard.util.SetupWizardUtils;
+import org.lineageos.setupwizard.widget.AuroraView;
 import org.lineageos.setupwizard.widget.Cards;
 
 public abstract class BaseSetupWizardActivity extends AppCompatActivity implements
@@ -322,6 +323,14 @@ public abstract class BaseSetupWizardActivity extends AppCompatActivity implemen
     private void initLayout() {
         if (getLayoutResId() != -1) {
             setContentView(getLayoutResId());
+            final android.view.ViewGroup contentParent = findViewById(android.R.id.content);
+            if (contentParent != null && findViewById(R.id.setup_wizard_layout) instanceof GlifLayout
+                    && !(this instanceof WelcomeActivity)) {
+                final AuroraView aurora = new AuroraView(this);
+                contentParent.addView(aurora, 0, new android.widget.FrameLayout.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            }
             Cards.apply(getWindow().getDecorView());
             final View glif = findViewById(R.id.setup_wizard_layout);
             if (glif instanceof GlifLayout) {
