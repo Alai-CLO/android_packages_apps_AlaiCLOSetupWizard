@@ -14,6 +14,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.icu.text.TimeZoneFormat;
+import android.icu.text.TimeZoneNames;
+import android.icu.util.TimeZone.SystemTimeZoneType;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -33,10 +36,14 @@ import com.android.settingslib.datetime.ZoneGetter;
 
 import org.lineageos.setupwizard.util.SetupWizardUtils;
 
+import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 
 public class DateTimeActivity extends BaseSetupWizardActivity implements
@@ -189,15 +196,64 @@ public class DateTimeActivity extends BaseSetupWizardActivity implements
         final String[] from = new String[]{KEY_DISPLAYNAME, KEY_GMT};
         final int[] to = new int[]{android.R.id.text1, android.R.id.text2};
 
-        final TimeZoneComparator comparator = new TimeZoneComparator(KEY_OFFSET);
-        final List<Map<String, Object>> sortedList = ZoneGetter.getZonesList(context);
-        sortedList.sort(comparator);
+        final List<Map<String, Object>> sortedList = buildAllZonesList(context);
+        sortedList.sort((a, b) -> {
+            final int offsetCmp = Integer.compare(
+                    (Integer) a.get(KEY_OFFSET), (Integer) b.get(KEY_OFFSET));
+            if (offsetCmp != 0) {
+                return offsetCmp;
+            }
+            return String.valueOf(a.get(KEY_DISPLAYNAME))
+                    .compareToIgnoreCase(String.valueOf(b.get(KEY_DISPLAYNAME)));
+        });
 
         return new SimpleAdapter(context,
                 sortedList,
                 R.layout.date_time_setup_custom_list_item_2,
                 from,
                 to);
+    }
+
+    private static List<Map<String, Object>> buildAllZonesList(Context context) {
+        final Locale locale = context.getResources().getConfiguration().getLocales().get(0);
+        final TimeZoneFormat tzFormat = TimeZoneFormat.getInstance(locale);
+        final TimeZoneNames tzNames = TimeZoneNames.getInstance(locale);
+        final Date now = Calendar.getInstance().getTime();
+        final long nowMs = now.getTime();
+        final Set<String> canonicalIds = android.icu.util.TimeZone.getAvailableIDs(
+                SystemTimeZoneType.CANONICAL_LOCATION, null, null);
+
+        final List<Map<String, Object>> result = new ArrayList<>(canonicalIds.size());
+        for (String id : canonicalIds) {
+            final TimeZone tz = TimeZone.getTimeZone(id);
+            final boolean isDst = tz.inDaylightTime(now);
+            final String city = tzNames.getExemplarLocationName(id);
+            final String longName = tzNames.getDisplayName(
+                    id,
+                    isDst ? TimeZoneNames.NameType.LONG_DAYLIGHT
+                            : TimeZoneNames.NameType.LONG_STANDARD,
+                    nowMs);
+
+            final String displayName;
+            if (city != null && !city.isEmpty() && longName != null && !longName.isEmpty()
+                    && !longName.equalsIgnoreCase(city)) {
+                displayName = city + " — " + longName;
+            } else if (city != null && !city.isEmpty()) {
+                displayName = city;
+            } else if (longName != null && !longName.isEmpty()) {
+                displayName = longName;
+            } else {
+                displayName = id.substring(id.lastIndexOf('/') + 1).replace('_', ' ');
+            }
+
+            final Map<String, Object> map = new HashMap<>(4);
+            map.put(KEY_ID, id);
+            map.put(KEY_DISPLAYNAME, displayName);
+            map.put(KEY_GMT, ZoneGetter.getGmtOffsetText(tzFormat, locale, tz, now).toString());
+            map.put(KEY_OFFSET, tz.getOffset(nowMs));
+            result.add(map);
+        }
+        return result;
     }
 
     private static int getTimeZoneIndex(SimpleAdapter adapter, TimeZone tz) {
@@ -238,35 +294,6 @@ public class DateTimeActivity extends BaseSetupWizardActivity implements
 
         if (when / 1000 < Integer.MAX_VALUE) {
             ((AlarmManager) context.getSystemService(Context.ALARM_SERVICE)).setTime(when);
-        }
-    }
-
-    private static class TimeZoneComparator implements Comparator<Map<?, ?>> {
-        private final String mSortingKey;
-
-        public TimeZoneComparator(String sortingKey) {
-            mSortingKey = sortingKey;
-        }
-
-        public int compare(Map<?, ?> map1, Map<?, ?> map2) {
-            Object value1 = map1.get(mSortingKey);
-            Object value2 = map2.get(mSortingKey);
-
-            /*
-             * This should never happen, but just in-case, put non-comparable
-             * items at the end.
-             */
-            if (!isComparable(value1)) {
-                return isComparable(value2) ? 1 : 0;
-            } else if (!isComparable(value2)) {
-                return -1;
-            }
-
-            return ((Comparable) value1).compareTo(value2);
-        }
-
-        private boolean isComparable(Object value) {
-            return (value instanceof Comparable);
         }
     }
 
