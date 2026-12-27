@@ -28,7 +28,7 @@ public class LiquidGlassActivity extends BaseSetupWizardActivity {
 
     private enum GlassPreset {
         REALISTIC(
-                14f,
+                15f,
                 AxBlurCustomization.RIM_STYLE_LIQUID_GLASS,
                 100,
                 AxBlurCustomization.DEFAULT_RIM_TOP_ALPHA,
@@ -40,7 +40,7 @@ public class LiquidGlassActivity extends BaseSetupWizardActivity {
                 AxBlurCustomization.DEFAULT_RIM_CORNER_WIDTH_SCALE,
                 AxBlurCustomization.DEFAULT_RIM_CORNER_ALPHA_SCALE,
                 AxBlurCustomization.DEFAULT_RIM_CORNER_TAPER_POWER_TENTHS,
-                131, 210, 145, 60, 90, 32, 135, 210, 35),
+                131, 120, 85, 64, 65, 28, 115, 160, 14),
         NATURAL(
                 24f,
                 AxBlurCustomization.RIM_STYLE_LIQUID_GLASS,
@@ -54,12 +54,12 @@ public class LiquidGlassActivity extends BaseSetupWizardActivity {
                 AxBlurCustomization.DEFAULT_RIM_CORNER_WIDTH_SCALE,
                 AxBlurCustomization.DEFAULT_RIM_CORNER_ALPHA_SCALE,
                 AxBlurCustomization.DEFAULT_RIM_CORNER_TAPER_POWER_TENTHS,
-                131, 160, 100, 72, 70, 26, 55, 140, 0),
+                131, 95, 65, 68, 60, 24, 60, 140, 0),
         SOFT(
-                36f,
+                34f,
                 AxBlurCustomization.RIM_STYLE_CLASSIC,
-                75,
-                22, 36, 14, 7, 140, 26, 100, 88, 45,
+                72,
+                24, 26, 14, 7, 110, 14, 100, 92, 45,
                 AxBlurCustomization.DEFAULT_RIM_LIGHT_ANGLE,
                 AxBlurCustomization.DEFAULT_RIM_LIGHT_INTENSITY,
                 AxBlurCustomization.DEFAULT_RIM_OPPOSITE_INTENSITY,
