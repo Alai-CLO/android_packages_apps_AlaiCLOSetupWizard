@@ -32,7 +32,7 @@
 
     <!-- Finish page -->
     <string name="finish_title">You\'re all set</string>
-    <string name="finish_subtitle">Enjoy Alai CLO. Personalize every detail anytime in Singularity.</string>
+    <string name="finish_subtitle">Enjoy Alai CLO. Personalize every detail anytime in AlaiPlus.</string>
     <string name="finish_button">Enter Alai CLO</string>
 
     <!-- Locale page -->
@@ -162,11 +162,11 @@
     <string name="glass_preset_soft_summary">Gentle ambient blur with a subtle classic rim</string>
     <string name="glass_surface_blur_title">System surface blur</string>
     <string name="glass_surface_blur_summary">Apply blur behind dialogs, toasts, and power menu</string>
-    <string name="liquid_glass_laboratory_note">You can change Glass &amp; blur anytime in Singularity \u2192 Themes.</string>
+    <string name="liquid_glass_laboratory_note">You can change Glass &amp; blur anytime in AlaiPlus \u2192 Blur &amp; Glass.</string>
 
     <!-- Quick Settings & Shade page -->
     <string name="setup_nos_icons">Quick Settings</string>
-    <string name="nos_icons_description">Tailor your Quick Settings shade and layout. You can tweak everything later in Singularity.</string>
+    <string name="nos_icons_description">Tailor your Quick Settings shade and layout. You can tweak everything later in AlaiPlus.</string>
     <string name="qs_mist_toggle_title">Modular Quick Settings</string>
     <string name="qs_mist_toggle_summary">Modern modular QS panel with translucent glass cards</string>
     <string name="qs_split_shade_toggle_title">Split notification shade</string>
@@ -177,7 +177,7 @@
 
     <!-- Panels & Controls page -->
     <string name="setup_panel_styles">Panels &amp; controls</string>
-    <string name="panel_styles_description">Pick how your power menu and volume panel behave. You can customize more later in Singularity.</string>
+    <string name="panel_styles_description">Pick how your power menu and volume panel behave. You can customize more later in AlaiPlus.</string>
     <string name="power_menu_style_label">Power menu style</string>
     <string name="power_menu_style_legacy">Legacy</string>
     <string name="power_menu_style_grid">Grid</string>
