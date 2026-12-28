@@ -20,6 +20,7 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -205,6 +206,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 del.setContentDescription(getString(R.string.lock_entry_clear));
                 del.setOnClickListener(v -> {
                     if (mSaving) return;
+                    v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                     if (mCurrentPin.length() > 0) {
                         mCurrentPin.deleteCharAt(mCurrentPin.length() - 1);
                         renderPinDots();
@@ -224,6 +226,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 key.setAllCaps(false);
                 key.setOnClickListener(v -> {
                     if (mSaving) return;
+                    v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                     if (mCurrentPin.length() >= MAX_PIN_LENGTH) {
                         showError(getString(R.string.lock_entry_max_pin));
                         return;
@@ -265,6 +268,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
 
     private void setupPatternUi() {
         mPatternView = findViewById(R.id.pattern_view);
+        mPatternView.setHapticFeedbackEnabled(true);
         final int accent = getColor(R.color.lunaris_accent);
         mPatternView.setColors(accent, getColor(R.color.sw_text_primary), 0xFFEF4444);
         mPatternView.setOnPatternListener(new LockPatternView.OnPatternListener() {
@@ -285,6 +289,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 if (mSaving) return;
                 if (pattern.size() < MIN_LENGTH) {
                     mPatternView.setDisplayMode(LockPatternView.DisplayMode.Wrong);
+                    mPatternView.performHapticFeedback(HapticFeedbackConstants.REJECT);
                     showError(getString(R.string.lock_entry_too_short));
                     mCurrentPattern = null;
                     mPrimaryBtn.setEnabled(false);
@@ -301,6 +306,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                         savePatternCredential(mCurrentPattern);
                     } else {
                         mPatternView.setDisplayMode(LockPatternView.DisplayMode.Wrong);
+                        mPatternView.performHapticFeedback(HapticFeedbackConstants.REJECT);
                         showError(getString(R.string.lock_entry_mismatch));
                         mCurrentPattern = null;
                         mPrimaryBtn.setEnabled(false);

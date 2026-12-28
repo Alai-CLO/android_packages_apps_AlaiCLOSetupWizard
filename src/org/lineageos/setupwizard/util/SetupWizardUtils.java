@@ -58,6 +58,26 @@ import java.util.List;
 public class SetupWizardUtils {
 
     private static final String TAG = SetupWizardUtils.class.getSimpleName();
+    private static volatile boolean sNeedsSystemUiRestart = false;
+
+    public static void markSystemUiRestartNeeded() {
+        sNeedsSystemUiRestart = true;
+    }
+
+    private static void restartSystemUiIfNeeded(Context context) {
+        if (!sNeedsSystemUiRestart) {
+            return;
+        }
+        sNeedsSystemUiRestart = false;
+        try {
+            ContentResolver resolver = context.getContentResolver();
+            int currentValue = Settings.System.getInt(resolver, "system_ui_restart", 0);
+            Settings.System.putInt(resolver, "system_ui_restart", currentValue == 0 ? 1 : 0);
+            Log.i(TAG, "Triggered system_ui_restart to apply Modular QS change");
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to restart SystemUI", e);
+        }
+    }
 
     private static final String GMS_PACKAGE = "com.google.android.gms";
     private static final String GMS_SUW_PACKAGE = "com.google.android.setupwizard";
@@ -201,6 +221,7 @@ public class SetupWizardUtils {
         WallpaperManager.getInstance(context).forgetLoadedWallpaper();
         disableHome(context);
         enableStatusBar();
+        restartSystemUiIfNeeded(context);
         context.finishAffinity();
         context.nextAction(RESULT_SKIP);
         Log.i(TAG, "Setup complete!");

@@ -10,6 +10,8 @@ import android.provider.Settings;
 import android.widget.CompoundButton;
 import android.widget.RadioGroup;
 
+import org.lineageos.setupwizard.util.SetupWizardUtils;
+
 public class IconStyleActivity extends BaseSetupWizardActivity {
 
     private static final String SETTING_QS_MIST = "qs_mist_enabled";
@@ -51,7 +53,12 @@ public class IconStyleActivity extends BaseSetupWizardActivity {
 
     @Override
     protected void onNextPressed() {
-        putSystemInt(SETTING_QS_MIST, mQsMistSwitch.isChecked() ? 1 : 0);
+        final int prevMist = getSystemInt(SETTING_QS_MIST, 0);
+        final int newMist = mQsMistSwitch.isChecked() ? 1 : 0;
+        putSystemInt(SETTING_QS_MIST, newMist);
+        if (prevMist != newMist) {
+            SetupWizardUtils.markSystemUiRestartNeeded();
+        }
         putSystemInt(SETTING_QS_SPLIT_SHADE, mQsSplitShadeSwitch.isChecked() ? 1 : 0);
         putSystemInt(SETTING_QS_PANEL_STYLE,
                 mQsStyle.getCheckedRadioButtonId() == R.id.radio_qs_style_classic

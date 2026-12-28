@@ -6,6 +6,7 @@
 <resources>
     <string-array name="welcome_greetings" translatable="false">
         <item>Hello</item>
+        <item>வணக்கம்</item>
         <item>नमस्ते</item>
         <item>Bonjour</item>
         <item>Hola</item>
