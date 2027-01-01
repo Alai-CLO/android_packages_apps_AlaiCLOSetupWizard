@@ -21,6 +21,7 @@ import org.lineageos.setupwizard.util.SetupWizardUtils;
 public class ScreenLockActivity extends BaseSetupWizardActivity {
 
     private ActivityResultLauncher<Intent> mLockLauncher;
+    private boolean mAdvancing;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +46,7 @@ public class ScreenLockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        mAdvancing = false;
         refreshLockState();
     }
 
@@ -69,23 +71,31 @@ public class ScreenLockActivity extends BaseSetupWizardActivity {
     private void onLockSetupResult(ActivityResult result) {
         refreshLockState();
         if (result.getResultCode() == RESULT_OK || SetupWizardUtils.isDeviceSecure(this)) {
-            nextAction(RESULT_OK);
+            advanceToNext(RESULT_OK);
         }
+    }
+
+    private void advanceToNext(int resultCode) {
+        if (mAdvancing) {
+            return;
+        }
+        mAdvancing = true;
+        nextAction(resultCode);
     }
 
     @Override
     protected void onNextPressed() {
         if (SetupWizardUtils.isDeviceSecure(this)) {
-            nextAction(RESULT_OK);
+            advanceToNext(RESULT_OK);
         } else {
-            nextAction(RESULT_SKIP);
+            advanceToNext(RESULT_SKIP);
         }
     }
 
     @Override
     protected void onSkipPressed() {
         // Skipping screen lock bypasses both fingerprint and face unlock.
-        nextAction(RESULT_SKIP);
+        advanceToNext(RESULT_SKIP);
     }
 
     @Override

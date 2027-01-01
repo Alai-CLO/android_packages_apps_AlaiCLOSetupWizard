@@ -61,6 +61,7 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
 
     private static final String TAG = "FaceUnlockActivity";
     private static final String ACTION_FACE_ENROLL = "android.settings.FACE_ENROLL";
+    private static final long AUTO_ADVANCE_DELAY_MS = 750L;
 
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private View mIntroContainer;
@@ -72,6 +73,15 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     private boolean mPreviewMode;
     private boolean mDirectEnrollActive;
     private boolean mCompleted;
+    private boolean mAdvancing;
+    private boolean mPendingAutoAdvance;
+
+    private final Runnable mAdvanceRunnable = () -> {
+        mPendingAutoAdvance = false;
+        if (!isFinishing() && !isDestroyed()) {
+            advanceToNext(RESULT_OK);
+        }
+    };
 
     private FaceManager mFaceManager;
     private LockPatternUtils mLockPatternUtils;
@@ -165,9 +175,13 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        mAdvancing = false;
         if (mPreviewMode && !mCompleted) {
             startCameraThread();
             startEnrollmentOnSurfaceIfReady();
+        } else if (mPendingAutoAdvance && mCompleted
+                && !mMainHandler.hasCallbacks(mAdvanceRunnable)) {
+            mMainHandler.postDelayed(mAdvanceRunnable, 250L);
         }
         refreshEnrollmentState();
     }
@@ -175,6 +189,10 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        mMainHandler.removeCallbacks(mAdvanceRunnable);
+        if (isFinishing()) {
+            mPendingAutoAdvance = false;
+        }
         cancelDirectEnroll();
         closeCamera();
         stopCameraThread();
@@ -183,6 +201,7 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        mPendingAutoAdvance = false;
         mMainHandler.removeCallbacksAndMessages(null);
         cancelDirectEnroll();
         closeCamera();
@@ -337,13 +356,16 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
             };
 
     private void onFaceEnrollmentCompleted() {
+        if (mCompleted) {
+            return;
+        }
         mCompleted = true;
         mDirectEnrollActive = false;
         revokeChallengeIfNeeded();
         clearGatekeeperHandle();
         closeCamera();
         if (mPreviewView != null) {
-            mPreviewView.setAlpha(0.25f);
+            mPreviewView.animate().alpha(0.25f).setDuration(220).start();
         }
         if (mPromptText != null) {
             mPromptText.setText(R.string.setup_face_complete);
@@ -353,11 +375,22 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
         }
         setNextAllowed(true);
         setNextText(R.string.next);
-        mMainHandler.postDelayed(() -> {
-            if (!isFinishing() && !isDestroyed()) {
-                nextAction(RESULT_OK);
-            }
-        }, 950);
+        mPendingAutoAdvance = true;
+        mMainHandler.removeCallbacks(mAdvanceRunnable);
+        mMainHandler.postDelayed(mAdvanceRunnable, AUTO_ADVANCE_DELAY_MS);
+    }
+
+    private void advanceToNext(int resultCode) {
+        if (mAdvancing) {
+            return;
+        }
+        mAdvancing = true;
+        mPendingAutoAdvance = false;
+        mMainHandler.removeCallbacks(mAdvanceRunnable);
+        cancelDirectEnroll();
+        clearGatekeeperHandle();
+        closeCamera();
+        nextAction(resultCode);
     }
 
     private void cancelDirectEnroll() {
@@ -531,7 +564,7 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     }
 
     private void onEnrollResult(ActivityResult result) {
-        if (SetupWizardUtils.hasEnrolledFace(this)) {
+        if (!mCompleted && SetupWizardUtils.hasEnrolledFace(this)) {
             onFaceEnrollmentCompleted();
         }
     }
@@ -539,8 +572,7 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
     @Override
     protected void onNextPressed() {
         if (mCompleted || SetupWizardUtils.hasEnrolledFace(this)) {
-            clearGatekeeperHandle();
-            nextAction(RESULT_OK);
+            advanceToNext(RESULT_OK);
             return;
         }
         if (!mPreviewMode) {
@@ -558,10 +590,7 @@ public class FaceUnlockActivity extends BaseSetupWizardActivity {
 
     @Override
     protected void onSkipPressed() {
-        cancelDirectEnroll();
-        clearGatekeeperHandle();
-        closeCamera();
-        nextAction(RESULT_SKIP);
+        advanceToNext(RESULT_SKIP);
     }
 
     @Override

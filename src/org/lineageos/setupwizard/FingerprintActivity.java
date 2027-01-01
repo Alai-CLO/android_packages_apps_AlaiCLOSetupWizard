@@ -14,6 +14,8 @@ import android.hardware.fingerprint.FingerprintManager;
 import android.hardware.fingerprint.FingerprintSensorPropertiesInternal;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.util.Log;
@@ -39,7 +41,10 @@ import org.lineageos.setupwizard.widget.FingerprintProgressView;
 public class FingerprintActivity extends BaseSetupWizardActivity {
 
     private static final String TAG = "FingerprintActivity";
+    private static final String EXTRA_KEY_GK_PW_HANDLE = "gk_pw_handle";
+    private static final long AUTO_ADVANCE_DELAY_MS = 750L;
 
+    private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private FingerprintProgressView mProgressView;
     private TextView mSensorHint;
     private View mUdfpsGuide;
@@ -52,6 +57,19 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
     private int mMaxSteps = -1;
     private boolean mCompleted;
     private boolean mEnrolling;
+    private boolean mStartingEnroll;
+    private boolean mDirectEnrollUnavailable;
+    private boolean mLaunchedSystemEnroll;
+    private volatile int mEnrollSession;
+    private boolean mAdvancing;
+    private boolean mPendingAutoAdvance;
+
+    private final Runnable mAdvanceRunnable = () -> {
+        mPendingAutoAdvance = false;
+        if (!isFinishing() && !isDestroyed()) {
+            advanceToNext(RESULT_OK);
+        }
+    };
 
     private ActivityResultLauncher<Intent> mEnrollLauncher;
 
@@ -80,15 +98,19 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
                 this::onEnrollResult);
 
         mUdfpsGuide.setOnClickListener(v -> {
-            if (!mCompleted && !mEnrolling) {
-                launchSystemEnroll();
+            if (!mCompleted && !mEnrolling && !mStartingEnroll) {
+                if (hasValidGatekeeperHandle() && !mDirectEnrollUnavailable) {
+                    startDirectEnrollmentIfPossible();
+                } else {
+                    launchSystemEnroll();
+                }
             }
         });
 
         positionUdfpsGuide();
 
         if (SetupWizardUtils.hasEnrolledFingerprints(this)) {
-            markCompleted(false);
+            markCompleted(false, false);
         } else {
             setNextAllowed(false);
             startDirectEnrollmentIfPossible();
@@ -159,39 +181,75 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        mAdvancing = false;
         if (mProgressView != null && !mCompleted
                 && SetupWizardUtils.hasEnrolledFingerprints(this)) {
-            markCompleted(true);
+            final boolean autoAdvance = mLaunchedSystemEnroll;
+            mLaunchedSystemEnroll = false;
+            markCompleted(true, autoAdvance);
+        } else if (mPendingAutoAdvance && mCompleted
+                && !mMainHandler.hasCallbacks(mAdvanceRunnable)) {
+            mLaunchedSystemEnroll = false;
+            mMainHandler.postDelayed(mAdvanceRunnable, 250L);
+        } else {
+            mLaunchedSystemEnroll = false;
+            if (!mCompleted && !mEnrolling && !mStartingEnroll
+                    && !mDirectEnrollUnavailable && hasValidGatekeeperHandle()) {
+                startDirectEnrollmentIfPossible();
+            }
         }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        mMainHandler.removeCallbacks(mAdvanceRunnable);
+        if (isFinishing()) {
+            mPendingAutoAdvance = false;
+        }
         cancelDirectEnrollment();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        mPendingAutoAdvance = false;
+        mMainHandler.removeCallbacksAndMessages(null);
         cancelDirectEnrollment();
         if (mEnrollLauncher != null) {
             mEnrollLauncher.unregister();
         }
     }
 
-    private void startDirectEnrollmentIfPossible() {
+    private boolean hasValidGatekeeperHandle() {
         final Bundle bag = SetupWizardApp.getSettingsBundle();
-        if (mFingerprintManager == null || !bag.containsKey(SetupWizardApp.KEY_GK_PW_HANDLE)) {
+        return bag.containsKey(SetupWizardApp.KEY_GK_PW_HANDLE)
+                && bag.getLong(SetupWizardApp.KEY_GK_PW_HANDLE, 0L) != 0L;
+    }
+
+    private void startDirectEnrollmentIfPossible() {
+        if (mFingerprintManager == null || mStartingEnroll || mEnrolling || mCompleted) {
             return;
         }
+        final Bundle bag = SetupWizardApp.getSettingsBundle();
         final long gkPwHandle = bag.getLong(SetupWizardApp.KEY_GK_PW_HANDLE, 0L);
         if (gkPwHandle == 0L) {
+            Log.w(TAG, "No gatekeeper handle available for direct fingerprint enroll");
+            mDirectEnrollUnavailable = true;
             return;
         }
         final int userId = UserHandle.myUserId();
+        final int session = ++mEnrollSession;
+        mStartingEnroll = true;
         try {
             mFingerprintManager.generateChallenge(userId, (sensorId, uid, challenge) -> {
+                if (session != mEnrollSession || isFinishing() || isDestroyed() || mCompleted) {
+                    try {
+                        mFingerprintManager.revokeChallenge(userId, challenge);
+                    } catch (Throwable ignored) {
+                    }
+                    return;
+                }
                 mChallenge = challenge;
                 mHasChallenge = true;
                 new Thread(() -> {
@@ -208,8 +266,14 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
                     }
                     final byte[] finalHat = hat;
                     runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed() || mCompleted) return;
+                        if (session != mEnrollSession || isFinishing() || isDestroyed()
+                                || mCompleted) {
+                            return;
+                        }
                         if (finalHat == null) {
+                            Log.w(TAG, "Gatekeeper HAT verification returned null");
+                            mStartingEnroll = false;
+                            mDirectEnrollUnavailable = true;
                             revokeChallengeIfNeeded();
                             return;
                         }
@@ -219,11 +283,14 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
             });
         } catch (Throwable t) {
             Log.w(TAG, "Direct fingerprint challenge failed", t);
+            mStartingEnroll = false;
+            mDirectEnrollUnavailable = true;
         }
     }
 
     private void beginEnrollWithToken(byte[] hat, int userId) {
         mCancelSignal = new CancellationSignal();
+        mStartingEnroll = false;
         mEnrolling = true;
         mMaxSteps = -1;
         final FingerprintEnrollOptions options = new FingerprintEnrollOptions.Builder()
@@ -235,6 +302,7 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
         } catch (Throwable t) {
             Log.w(TAG, "Direct fingerprint enroll failed", t);
             mEnrolling = false;
+            mDirectEnrollUnavailable = true;
             revokeChallengeIfNeeded();
         }
     }
@@ -252,11 +320,11 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
                         final float progress = Math.max(0f,
                                 Math.min(1f, (float) (mMaxSteps - remaining) / mMaxSteps));
                         mProgressView.setProgress(progress, true);
-                        if (remaining == 0) {
+                        if (remaining == 0 && !mCompleted) {
                             mEnrolling = false;
                             revokeChallengeIfNeeded();
                             // Keep KEY_GK_PW_HANDLE so FaceUnlockActivity doesn't re-prompt PIN.
-                            markCompleted(true);
+                            markCompleted(true, true);
                         }
                     });
                 }
@@ -274,6 +342,7 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
                 @Override
                 public void onEnrollmentError(int errMsgId, CharSequence errString) {
                     runOnUiThread(() -> {
+                        mStartingEnroll = false;
                         mEnrolling = false;
                         revokeChallengeIfNeeded();
                         if (!mCompleted && mSensorHint != null && errString != null
@@ -284,15 +353,33 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
                 }
             };
 
-    private void markCompleted(boolean animate) {
+    private void markCompleted(boolean animate, boolean autoAdvance) {
         mCompleted = true;
         if (mProgressView != null) {
             mProgressView.setProgress(1f, animate);
         }
         setNextAllowed(true);
+        if (autoAdvance && !mAdvancing) {
+            mPendingAutoAdvance = true;
+            mMainHandler.removeCallbacks(mAdvanceRunnable);
+            mMainHandler.postDelayed(mAdvanceRunnable, AUTO_ADVANCE_DELAY_MS);
+        }
+    }
+
+    private void advanceToNext(int resultCode) {
+        if (mAdvancing) {
+            return;
+        }
+        mAdvancing = true;
+        mPendingAutoAdvance = false;
+        mMainHandler.removeCallbacks(mAdvanceRunnable);
+        cancelDirectEnrollment();
+        nextAction(resultCode);
     }
 
     private void cancelDirectEnrollment() {
+        mEnrollSession++;
+        mStartingEnroll = false;
         if (mCancelSignal != null) {
             try {
                 mCancelSignal.cancel();
@@ -315,15 +402,22 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
     }
 
     private void launchSystemEnroll() {
+        mLaunchedSystemEnroll = true;
         final Intent intent = new Intent(Settings.ACTION_FINGERPRINT_ENROLL)
                 .putExtra(WizardManagerHelper.EXTRA_IS_SETUP_FLOW, true)
                 .putExtra(WizardManagerHelper.EXTRA_IS_FIRST_RUN, true);
+        final long gkPwHandle = SetupWizardApp.getSettingsBundle()
+                .getLong(SetupWizardApp.KEY_GK_PW_HANDLE, 0L);
+        if (gkPwHandle != 0L) {
+            intent.putExtra(EXTRA_KEY_GK_PW_HANDLE, gkPwHandle);
+        }
         mEnrollLauncher.launch(intent);
     }
 
     private void onEnrollResult(ActivityResult result) {
-        if (SetupWizardUtils.hasEnrolledFingerprints(this)) {
-            markCompleted(true);
+        mLaunchedSystemEnroll = false;
+        if (!mCompleted && SetupWizardUtils.hasEnrolledFingerprints(this)) {
+            markCompleted(true, true);
         }
     }
 
@@ -334,15 +428,13 @@ public class FingerprintActivity extends BaseSetupWizardActivity {
     @Override
     protected void onNextPressed() {
         if (mCompleted || SetupWizardUtils.hasEnrolledFingerprints(this)) {
-            cancelDirectEnrollment();
-            nextAction(RESULT_OK);
+            advanceToNext(RESULT_OK);
         }
     }
 
     @Override
     protected void onSkipPressed() {
-        cancelDirectEnrollment();
-        nextAction(RESULT_SKIP);
+        advanceToNext(RESULT_SKIP);
     }
 
     @Override

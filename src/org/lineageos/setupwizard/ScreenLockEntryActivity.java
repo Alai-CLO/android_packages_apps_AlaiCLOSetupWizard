@@ -118,8 +118,7 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
                     if (SetupWizardUtils.isDeviceSecure(this)) {
-                        setResult(RESULT_OK);
-                        finish();
+                        finishWithSuccess();
                     }
                 });
 
@@ -526,14 +525,26 @@ public class ScreenLockEntryActivity extends AppCompatActivity {
             mHandler.post(() -> {
                 mSaving = false;
                 if (ok || SetupWizardUtils.isDeviceSecure(this)) {
-                    setResult(RESULT_OK);
-                    finish();
+                    finishWithSuccess();
                 } else {
                     mClearBtn.setEnabled(true);
                     launchSettingsFallback(fallbackQuality);
                 }
             });
         }).start();
+    }
+
+    private void finishWithSuccess() {
+        final View focus = getCurrentFocus();
+        if (focus != null) {
+            final InputMethodManager imm = getSystemService(InputMethodManager.class);
+            if (imm != null) {
+                imm.hideSoftInputFromWindow(focus.getWindowToken(), 0);
+            }
+        }
+        setResult(RESULT_OK);
+        overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
+        finish();
     }
 
     private void launchSettingsFallback(int passwordQuality) {
